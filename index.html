@@ -670,15 +670,41 @@ function graphValue(result,index){
   const value=result.measures[index].value;
   return METHODS[index].id==="ic"?2**value:value;
 }
+function tickLabel(value){
+  const rounded=Number(value.toPrecision(12));
+  return rounded!==0&&(Math.abs(rounded)<.0001||Math.abs(rounded)>=100000)?
+    rounded.toExponential():String(rounded);
+}
 function logAxis(values){
-  const exponents=values.filter(v=>v>0&&Number.isFinite(v)).map(Math.log2);
-  const lo=Math.floor(Math.min(-1,...exponents)*2)/2;
-  const hi=Math.ceil(Math.max(1,...exponents)*2)/2;
-  const step=Math.max(.5,Math.ceil((hi-lo)/6*2)/2);
-  const ticks=[];
-  for(let t=Math.ceil(lo/step)*step;t<=hi+.001;t+=step)ticks.push(t);
-  if(!ticks.some(t=>Math.abs(t)<.001))ticks.push(0);
-  return {lo,hi,ticks:ticks.sort((a,b)=>a-b)};
+  const positive=values.filter(v=>v>0&&Number.isFinite(v));
+  const min=Math.min(.5,...positive),max=Math.max(2,...positive);
+  const firstDecade=Math.floor(Math.log10(min)),lastDecade=Math.ceil(Math.log10(max));
+  const candidates=[];
+  for(let exponent=firstDecade;exponent<=lastDecade;exponent++){
+    for(const factor of [1,2,5])candidates.push(Number((factor*10**exponent).toPrecision(12)));
+  }
+  // Use the nearest 1-2-5 bounds for ordinary ranges.
+  const first=candidates.findLastIndex(value=>value<=min*(1+1e-12));
+  const last=candidates.findIndex(value=>value>=max*(1-1e-12));
+  const ticks=candidates.slice(first,last+1);
+  if(ticks.length<=8)return {lo:Math.log10(ticks[0]),hi:Math.log10(ticks.at(-1)),ticks};
+
+  // For wide ranges, use powers of ten so labels remain readable.
+  const step=Math.max(1,Math.ceil((lastDecade-firstDecade)/6));
+  const lo=Math.floor(firstDecade/step)*step,hi=Math.ceil(lastDecade/step)*step;
+  const major=[];
+  for(let exponent=lo;exponent<=hi;exponent+=step)major.push(10**exponent);
+  return {lo,hi,ticks:major};
+}
+function linearAxis(max,intervals,limit=Infinity){
+  const rawStep=max/intervals;
+  const scale=10**Math.floor(Math.log10(rawStep));
+  const step=[1,2,5,10].find(value=>value>=rawStep/scale-1e-12)*scale;
+  const count=Math.ceil(max/step-1e-12);
+  const end=Math.min(limit,count*step);
+  const ticks=Array.from({length:Math.floor(end/step+1e-12)+1},(_,i)=>i*step);
+  if(ticks.at(-1)<end*(1-1e-12))ticks.push(end);
+  return {max:end,ticks};
 }
 // Keep each legend inside its own canvas and reserve room above the data.
 function drawComparisonLegend(ctx,left,right){
@@ -726,13 +752,13 @@ function plotComparison(prefix,series,selection,axis){
   const left=width<400?52:62,right=20,bottom=34,pw=Math.max(1,width-left-right);
   const top=drawComparisonLegend(ctx,left,width-right),ph=height-top-bottom;
   const px=x=>left+x/axis.max*pw;
-  const py=v=>top+(hi-Math.log2(v))/(hi-lo)*ph;
+  const py=v=>top+(hi-Math.log10(v))/(hi-lo)*ph;
   ctx.textAlign="right";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
-  for(const t of ticks){
-    const y=top+(hi-t)/(hi-lo)*ph;
-    ctx.strokeStyle=t===0?"#80939e":"#e3eaee";ctx.lineWidth=t===0?1.4:1;ctx.setLineDash(t===0?[4,4]:[]);
+  for(const value of ticks){
+    const y=py(value),baseline=value===1;
+    ctx.strokeStyle=baseline?"#80939e":"#e3eaee";ctx.lineWidth=baseline?1.4:1;ctx.setLineDash(baseline?[4,4]:[]);
     ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle="#526778";ctx.fillText(format(2**t).replace(/\.00$/,""),left-7,y);
+    ctx.fillStyle="#526778";ctx.fillText(tickLabel(value),left-7,y);
   }
   for(const t of axis.ticks){
     const x=px(t.x);
@@ -811,10 +837,12 @@ function mixtureParts(p){
 function densityCurve(parts,color,dash){
   return {parts,color,dash,value:x=>parts.reduce((sum,part)=>sum+part.weight*part.pdf(x),0)};
 }
-function drawDensity(canvas,curves,xMax,xLabel,unit){
+function drawDensity(canvas,curves,xMax,xLabel,unit,limit=Infinity){
   if(canvas.getBoundingClientRect().width<1)return;
   const {ctx,width,height}=setupCanvas(canvas);
   if(!(xMax>0)||!Number.isFinite(xMax)){emptyChart(canvas,"表示できる分布がありません");return}
+  const xAxis=linearAxis(xMax,width<410?3:5,limit);
+  xMax=xAxis.max;
   // Sample uniformly and near the modes. This keeps narrow posteriors visible.
   const parts=curves.flatMap(curve=>curve.parts),samples=new Set(Array.from({length:321},(_,i)=>xMax*i/320));
   for(const part of parts){
@@ -826,22 +854,21 @@ function drawDensity(canvas,curves,xMax,xLabel,unit){
   }
   const xs=[...samples].sort((a,b)=>a-b);
   const series=curves.map(curve=>({curve,points:xs.map(x=>[x,curve.value(x)])}));
-  const ymax=Math.max(1e-12,...series.flatMap(row=>row.points.filter(([,y])=>Number.isFinite(y)).map(([,y])=>y)))*1.08;
+  const maxDensity=Math.max(1e-12,...series.flatMap(row=>row.points.filter(([,y])=>Number.isFinite(y)).map(([,y])=>y)))*1.08;
+  const yAxis=linearAxis(maxDensity,4),ymax=yAxis.max;
   const left=width<360?52:60,right=14,top=13,bottom=38,pw=Math.max(1,width-left-right),ph=height-top-bottom;
   const px=v=>left+v/xMax*pw,py=v=>top+(1-v/ymax)*ph;
-  const label=v=>format(v).replace(/\.00$/,"");
   ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';ctx.textAlign="right";
-  for(let i=0;i<=4;i++){
-    const v=ymax*i/4,y=py(v);
+  for(const v of yAxis.ticks){
+    const y=py(v);
     ctx.strokeStyle="#e2e9ec";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();
-    ctx.fillStyle="#526778";ctx.fillText(label(v),left-6,y);
+    ctx.fillStyle="#526778";ctx.fillText(tickLabel(v),left-6,y);
   }
-  const tickCount=width<410?3:5;
-  for(let i=0;i<=tickCount;i++){
-    const v=xMax*i/tickCount,x=px(v);
+  for(const v of xAxis.ticks){
+    const x=px(v);
     ctx.strokeStyle="#e8edef";ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,height-bottom);ctx.stroke();
-    ctx.fillStyle="#526778";ctx.textAlign=i===0?"left":i===tickCount?"right":"center";
-    ctx.fillText(label(v)+unit,x,height-bottom+13);
+    ctx.fillStyle="#526778";ctx.textAlign=v===0?"left":v===xMax?"right":"center";
+    ctx.fillText(tickLabel(v)+unit,x,height-bottom+13);
   }
   for(const {curve,points} of series){
     ctx.strokeStyle=curve.color;ctx.lineWidth=2.4;ctx.setLineDash(curve.dash);ctx.beginPath();
@@ -883,7 +910,7 @@ function drawBayesPlots(){
     densityCurve([betaPosterior],"#178177",[])
   ];
   const betaMax=Math.min(100,Math.max(...[betaPrior,betaLikelihood,betaPosterior].map(p=>p.mean+5*p.sd)));
-  drawDensity(betaCanvas,betaCurves,betaMax,"薬剤と症状が同時に報告される確率","%");
+  drawDensity(betaCanvas,betaCurves,betaMax,"薬剤と症状が同時に報告される確率","%",100);
   const betaText="尤度が最大になる確率 "+format(r.a/r.n*100,4)+"%。事前平均 "+
     format(betaPrior.mean,4)+"% → 事後平均 "+format(betaPosterior.mean,4)+"%。";
   byId("beta-likelihood-summary").textContent=betaText;
