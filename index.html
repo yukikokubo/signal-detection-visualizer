@@ -93,11 +93,12 @@ canvas{display:block;width:100%;height:250px}
 .trend-result span{display:block;font-size:11px;color:var(--method)}
 .trend-result strong{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .trend-count{font-size:12px;color:var(--muted);margin:0}
-.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.lesson{border-top:3px solid var(--method)}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+.lesson{border-top:3px solid var(--method);display:flex;flex-direction:column}
 .lesson h3{color:var(--method)}
-.formula{background:#f5f8fa;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .lesson p{font-size:14px}
+.lesson-formula{background:#f2f6f7;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font:14px/1.55 "Yu Gothic UI",Meiryo,sans-serif;overflow-wrap:anywhere;margin:3px 0 5px}
+.details .reference-table th,.details .reference-table td{overflow-wrap:anywhere}
 .callout{background:#edf5f3;border:1px solid #c8dfda;border-radius:8px;padding:12px 15px;font-size:14px;margin-top:12px}
 .details{padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:white;margin:10px 0}
 .details summary{cursor:pointer;font-weight:700;color:var(--accent)}
@@ -109,7 +110,7 @@ canvas{display:block;width:100%;height:250px}
 .reference-table thead th{background:#edf3f4}
 .footer{color:var(--muted);font-size:12px}
 @media(max-width:1050px){.input-grid,.chart-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.trend-result{grid-template-columns:repeat(2,minmax(0,1fr))}.scenarios button{font-size:12px;padding:6px 9px}}
+@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr;grid-auto-rows:auto}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.trend-result{grid-template-columns:repeat(2,minmax(0,1fr))}.scenarios button{font-size:12px;padding:6px 9px}}
 @media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios,.scale-line,.switch{display:none}}
 </style>
 </head>
@@ -122,7 +123,7 @@ canvas{display:block;width:100%;height:250px}
 <main class="wrap">
   <section class="intro" aria-label="シグナル検出とは">
     <strong>シグナル検出とは？</strong>
-    <p>ある薬剤と有害事象の組み合わせが、他の報告と比べてどの程度目立つかを調べ、検討すべき組み合わせを探す方法です。ここでは仮想データを使います。報告割合や推定値は発症率や因果関係を表すものではありません。</p>
+    <p>例えば、ある薬の報告に特定の症状がよく登場するとします。その組み合わせが他の薬と比べて目立つかを調べるのがシグナル検出です。ここでは仮想データで4つの調べ方を学びます。報告割合や推定値は発症率や因果関係を表すものではありません。</p>
   </section>
   <section class="card" aria-labelledby="input-title">
     <div class="section-head"><h2 id="input-title">報告データを入力</h2><p class="muted">シナリオを選ぶか、表の4つの件数を自由に変更</p></div>
@@ -139,7 +140,7 @@ canvas{display:block;width:100%;height:250px}
         </table>
         <div class="controls"><label><input id="correction" type="checkbox">ゼロセルがあればPRR・RORに0.5補正</label><button class="reset" id="reset" type="button">初期データに戻す</button></div>
         <div class="error" id="input-error" role="status"></div>
-        <p class="muted">1報告を、有害事象あり・なし、対象薬・その他の薬剤に分類する学習用の分割表です。</p>
+        <p class="muted">例として、対象薬の報告を「気になる症状がある報告」と「それ以外の報告」に分け、その他の薬剤の報告と比べます。期待件数は、薬剤と症状が無関係だと仮定したときに全体の報告頻度から見込まれる件数です。</p>
       </div>
       <div>
         <div class="metric-grid">
@@ -155,12 +156,12 @@ canvas{display:block;width:100%;height:250px}
   <section aria-labelledby="result-title">
     <div class="section-head"><h2 id="result-title">4手法の計算結果</h2><p class="muted">判定例は学習用の統計的な目安です</p></div>
     <div class="result-grid" id="results" aria-live="polite"></div>
-    <p class="muted">PRR・RORは対数Wald 95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間（EB05〜EB95）。信用区間と信頼区間の意味や水準は異なります。</p>
+    <p class="muted">区間の幅が広いほど、推定値の不確かさが大きいことを示します。PRR・RORは95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間です。区間の統計的な意味や水準は手法によって異なります。</p>
   </section>
   <section aria-labelledby="charts-title">
     <div class="section-head"><h2 id="charts-title">グラフで違いを確認</h2><p class="muted">比較のためICは 2<sup>IC</sup> に換算した対数目盛を使用</p></div>
     <div class="chart-grid">
-      <article class="card chart-card"><h3>推定値と不確実性</h3><p class="muted">点が推定値、横線が区間です。1が独立・同水準の基準です。</p><canvas id="forest" role="img" aria-label="4手法の推定値と区間"></canvas><p class="caption">倍率に換算しても、PRR・RORとBCPNN・EBGMで比較する背景や推定対象には違いがあります。</p></article>
+      <article class="card chart-card"><h3>推定値と不確実性</h3><p class="muted">点が推定値、横線が不確かさの範囲です。基準の1より大きいほど、報告が目立つ方向です。</p><canvas id="forest" role="img" aria-label="4手法の推定値と区間"></canvas><p class="caption">倍率に換算しても、PRR・RORとBCPNN・EBGMで比較する背景や推定対象には違いがあります。</p></article>
       <article class="card chart-card">
         <h3>報告件数を増やすとどう変わる？</h3><p class="muted">4セルを同じ倍率で増やした場合。報告割合を固定し、データ量の影響を見ます。</p>
         <div class="switch"><button id="show-estimates" type="button" aria-pressed="true">点推定</button><button id="show-lower" type="button" aria-pressed="false">区間の下限</button></div>
@@ -174,17 +175,36 @@ canvas{display:block;width:100%;height:250px}
   <section aria-labelledby="lesson-title">
     <div class="section-head"><h2 id="lesson-title">4手法は何を見ているのか</h2><p class="muted">はじめてシグナル検出を学ぶ方へ</p></div>
     <div class="lesson-grid">
-      <article class="card lesson" style="--method:var(--prr)"><h3>PRR <span class="muted">比例報告比</span></h3><p><strong>報告された有害事象の割合を比べる方法。</strong> 対象薬の報告割合が5%、その他の薬剤が1%なら、PRRは5です。</p><div class="formula">PRR = [a / (a+b)] ÷ [c / (c+d)]</div><p>計算が直感的で、割合の比として説明できます。少数の報告では1件の追加によって値が大きく変わることがあります。</p><p class="muted">判定例　報告3件以上、PRR ≥ 2、Pearson χ² ≥ 4（Evansら）。</p></article>
-      <article class="card lesson" style="--method:var(--ror)"><h3>ROR <span class="muted">報告オッズ比</span></h3><p><strong>有害事象あり・なしのオッズを比べる方法。</strong> オッズは「ありの件数 ÷ なしの件数」。対象薬とその他の薬剤それぞれで求めて比較します。</p><div class="formula">ROR = (a / b) ÷ (c / d) = ad / bc</div><p>有害事象の報告割合が十分小さいとPRRに近づきます。報告割合が大きい場合は、同じデータでもPRRとの差が目立ちます。</p><p class="muted">判定例　95%信頼区間の下限 &gt; 1。</p></article>
-      <article class="card lesson" style="--method:var(--ic)"><h3>BCPNN <span class="muted">ベイズ信頼伝播ニューラルネットワーク</span></h3><p><strong>実際の報告数と期待件数の関係を、ベイズ推定で調整する方法。</strong> 情報成分（IC）が0なら独立の基準、正なら期待より目立つ方向です。</p><div class="formula">IC の考え方 = log₂(観測件数 / 期待件数) をベイズ調整</div><p>ICは対数尺度です。IC = 1は倍率換算で2、IC = 2は4に相当します。少ない報告では事前情報の影響と不確実性が大きくなります。</p><p class="muted">判定例　近似したIC025 &gt; 0。本教材は初期BCPNNの公表近似式を使用します。</p></article>
-      <article class="card lesson" style="--method:var(--eb)"><h3>EBGM <span class="muted">経験ベイズ幾何平均</span></h3><p><strong>薬剤・有害事象全体の報告傾向を利用し、観測／期待比を安定させる方法。</strong> Gamma-Poisson Shrinker（GPS）により、事後分布の幾何平均を求めます。</p><div class="formula">EBGM = exp(E[log λ | 観測件数, 期待件数])</div><p>λはモデル上の相対報告比です。情報が少ない組み合わせでは参照データから推定した事前分布が強く反映され、報告が増えると観測データの影響が強くなります。</p><p class="muted">判定例　EB05 ≥ 2。EB05は事後分布の5パーセンタイルです。</p></article>
+      <article class="card lesson" style="--method:var(--prr)">
+        <h3>PRR <span class="muted">比例報告比</span></h3>
+        <p><strong>症状が報告された割合を比べます。</strong></p>
+        <div class="lesson-formula">PRR = [a ÷ (a+b)] ÷ [c ÷ (c+d)]</div>
+        <p>対象薬で5%、その他の薬剤で1%なら5倍です。報告が少ないと1件の追加で値が大きく変わります。</p>
+      </article>
+      <article class="card lesson" style="--method:var(--ror)">
+        <h3>ROR <span class="muted">報告オッズ比</span></h3>
+        <p><strong>症状がある報告とない報告の比を比べます。</strong></p>
+        <div class="lesson-formula">ROR = (a ÷ b) ÷ (c ÷ d)</div>
+        <p>5件対95件と1件対99件を比べると約5.2倍です。まれな症状ではPRRに近い値になります。</p>
+      </article>
+      <article class="card lesson" style="--method:var(--ic)">
+        <h3>BCPNN <span class="muted">ベイズ信頼伝播ニューラルネットワーク</span></h3>
+        <p><strong>薬剤と症状が一緒に報告される確率を、全体から見込まれる確率と比べます。</strong></p>
+        <div class="lesson-formula">BCPNN（IC） = log₂（調整後の同時報告確率 ÷ 独立時の期待確率）</div>
+        <p>報告が少ない場合は事前の想定も使い、確率を調整します。得られる指標をIC（情報成分）と呼びます。0が基準で、1は2倍、2は4倍に相当します。</p>
+      </article>
+      <article class="card lesson" style="--method:var(--eb)">
+        <h3>EBGM <span class="muted">経験ベイズ幾何平均</span></h3>
+        <p><strong>実際の報告数が、見込まれる件数の何倍かを推定します。</strong></p>
+        <div class="lesson-formula">EBGM = exp（事後分布における log λ の平均）</div>
+        <p>全体の報告傾向と今回のデータを組み合わせ、ありそうな倍率 λ の分布を作ります。その倍率の幾何平均がEBGMです。1が基準です。</p>
+      </article>
     </div>
-    <div class="callout"><strong>比較のポイント</strong>　同じ報告割合でも、報告数が増えると区間が狭くなる傾向があります。PRR・RORは割合やオッズを直接計算し、BCPNN・EBGMは事前情報を取り入れます。比較する背景やデータの偏りによっても結果が変わります。</div>
   </section>
   <section aria-labelledby="methods-title"><h2 id="methods-title">計算方法・出典</h2>
-    <details class="details"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
-    <details class="details"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフの倍率は 2<sup>IC</sup>、区間も同様に変換しています。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
-    <details class="details"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
+    <details class="details" id="prr-ror-method"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
+    <details class="details" id="bcpnn-method"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフの倍率は 2<sup>IC</sup>、区間も同様に変換しています。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
+    <details class="details" id="ebgm-method"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
     <details class="details"><summary>出典・解釈の注意事項</summary><ul>
       <li>Evans SJ et al. (2001). <a href="https://pubmed.ncbi.nlm.nih.gov/11828828/" target="_blank" rel="noopener">Use of proportional reporting ratios for signal generation</a></li>
       <li>van Puijenbroek EP et al. (2002). <a href="https://pubmed.ncbi.nlm.nih.gov/11998548/" target="_blank" rel="noopener">A comparison of measures of disproportionality</a></li>
@@ -465,8 +485,12 @@ function createUI(){
   byId("trend-scale").addEventListener("input",updateTrendView);
   byId("show-estimates").addEventListener("click",()=>setMode("estimate"));
   byId("show-lower").addEventListener("click",()=>setMode("lower"));
+  for(const id of ["prr-ror-method","bcpnn-method","ebgm-method"]){
+    const details=byId(id);
+    if(window.location.hash==="#"+id)details.open=true;
+  }
   const observer=new ResizeObserver(()=>{if(current){drawForest();drawTrend()}});
-  observer.observe(byId("forest"));observer.observe(byId("trend"));
+  ["forest","trend"].forEach(id=>observer.observe(byId(id)));
 }
 function setMode(value){
   mode=value;
@@ -641,6 +665,7 @@ function drawTrend(){
   byId("trend").setAttribute("aria-label",METHODS.map((m,i)=>m.name+" "+format(trends[0].measures[i][field])+
     "から"+format(trends.at(-1).measures[i][field])).join("。"));
 }
+
 function renderPrior(){
   byId("reference-summary").textContent="参照表の有効セル数 "+countFormat.format(reference.cells.length)+
     "、ゼロセル "+countFormat.format(reference.zeros)+"、総件数 "+countFormat.format(reference.total)+"。";
