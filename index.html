@@ -29,9 +29,9 @@ p{margin:7px 0}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px}
 .section-head h2,.section-head p{margin:0}
 .scenarios{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
-.scenarios button,.switch button{border:1px solid #ccdde0;background:#f7fafb;color:#314e60;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:14px;font-weight:600}
-.scenarios button:hover,.switch button:hover{border-color:#398b82;color:var(--accent)}
-.scenarios button[aria-pressed=true],.switch button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.scenarios button{border:1px solid #ccdde0;background:#f7fafb;color:#314e60;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:14px;font-weight:600}
+.scenarios button:hover{border-color:#398b82;color:var(--accent)}
+.scenarios button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
 .input-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
 .input-grid>div{min-width:0}
 .contingency{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;table-layout:fixed;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -52,7 +52,7 @@ p{margin:7px 0}
 .primary-cell .cell-input{border-color:#65a698}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:9px 0}
 .controls label{font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
-input[type=checkbox],input[type=range]{accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
 .reset{background:none;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:3px 0;font-size:13px}
 .error{color:#9e392e;font-size:13px;font-weight:700;margin:3px 0}
 .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
@@ -60,8 +60,11 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent)}
 .metric span,.metric small{display:block;color:var(--muted);font-size:12px}
 .metric strong{display:block;font-size:24px;line-height:1.5;color:#173c4b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .metric.accent{background:#e8f4ef;border-color:#c8e4d8}
-.interpret{padding:10px 12px;background:#f3f7f7;border:1px solid var(--line);border-radius:7px;font-size:13px}
+.interpret{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 12px;background:#f3f7f7;border:1px solid var(--line);border-radius:7px;font-size:13px}
 .interpret p{margin:0}
+.interpret-content,.interpret-reserve{grid-area:1/1;min-width:0}
+.interpret-reserve{display:grid;grid-template-columns:minmax(0,1fr);visibility:hidden;pointer-events:none}
+.interpret-reserve>div{grid-area:1/1;min-width:0}
 .result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .result{padding:14px 15px;border-top:4px solid var(--method)}
 .result-header{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -75,24 +78,16 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent)}
 .flag.yes{color:#146451;background:#e4f3eb;border-color:#b5dac7}
 .flag.unavailable{color:#7a6850;background:#f7f3eb;border-color:#e2dacb}
 .result .rule{font-size:11px;color:var(--muted);margin:5px 0 0}
-.chart-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:12px}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chart-card{min-width:0}
-.chart-card .caption{font-size:12px;color:var(--muted);margin:5px 0 0}
-canvas{display:block;width:100%;height:250px}
-#trend{height:275px}
-.chart-label{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.chart-label i{display:inline-block;width:12px;height:4px;border-radius:4px;background:var(--method)}
-.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:7px 0 3px}
-.switch{display:flex;gap:6px;margin:8px 0 3px}
-.switch button{padding:4px 10px;font-size:12px}
-.scale-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:7px 0}
-.scale-line label,.scale-line output{font-size:13px;font-weight:650}
-.scale-line input{width:100%}
-.trend-result{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
-.trend-result div{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:#f7fafb;min-width:0}
-.trend-result span{display:block;font-size:11px;color:var(--method)}
-.trend-result strong{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.trend-count{font-size:12px;color:var(--muted);margin:0}
+.chart-card .caption{font-size:12px;color:var(--muted);margin:7px 0 0}
+.chart-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.series-legend{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;font-size:13px;color:#345064}
+.series-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.series-legend i{display:inline-block;width:16px;height:3px;background:var(--method);border-radius:3px}
+.combined-chart{display:block;width:100%;height:285px;margin:12px 0 4px}
+.trend-count{font-size:12px;color:var(--muted);margin:3px 0 0}
+@media(max-width:600px){.combined-chart{height:250px}}
 .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
 .lesson{border-top:3px solid var(--method);display:flex;flex-direction:column}
 .lesson h3{color:var(--method)}
@@ -110,8 +105,8 @@ canvas{display:block;width:100%;height:250px}
 .reference-table thead th{background:#edf3f4}
 .footer{color:var(--muted);font-size:12px}
 @media(max-width:1050px){.input-grid,.chart-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr;grid-auto-rows:auto}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.trend-result{grid-template-columns:repeat(2,minmax(0,1fr))}.scenarios button{font-size:12px;padding:6px 9px}}
-@media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios,.scale-line,.switch{display:none}}
+@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr;grid-auto-rows:auto}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.scenarios button{font-size:12px;padding:6px 9px}}
+@media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios{display:none}}
 </style>
 </head>
 <body>
@@ -149,7 +144,7 @@ canvas{display:block;width:100%;height:250px}
           <div class="metric"><span>観測件数</span><strong id="observed">—</strong><small>入力した件数 a</small></div>
           <div class="metric"><span>独立を仮定した期待件数</span><strong id="expected">—</strong><small>(a+b) × (a+c) ÷ 全報告数</small></div>
         </div>
-        <div class="interpret"><p id="scenario-help"></p><p id="data-insight" class="muted"></p></div>
+        <div class="interpret"><div class="interpret-content"><p id="scenario-help"></p><p id="data-insight" class="muted"></p></div><div class="interpret-reserve" id="interpret-reserve" aria-hidden="true"></div></div>
       </div>
     </div>
   </section>
@@ -159,18 +154,27 @@ canvas{display:block;width:100%;height:250px}
     <p class="muted">区間の幅が広いほど、推定値の不確かさが大きいことを示します。PRR・RORは95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間です。区間の統計的な意味や水準は手法によって異なります。</p>
   </section>
   <section aria-labelledby="charts-title">
-    <div class="section-head"><h2 id="charts-title">グラフで違いを確認</h2><p class="muted">比較のためICは 2<sup>IC</sup> に換算した対数目盛を使用</p></div>
+    <div class="section-head"><h2 id="charts-title">データを変えたときの4手法の変化</h2><p class="muted">倍率の対数目盛で表示</p></div>
+    <p class="muted">PRR・ROR・EBGMは計算値のまま表示し、<strong>BCPNNだけICを 2<sup>IC</sup> に変換</strong>します（ICが0なら1倍、ICが1なら2倍）。上の計算結果のカードでは元のICを表示しています。</p>
+    <div class="chart-options">
+      <div class="series-legend" id="series-legend" aria-label="グラフ凡例"></div>
+      <span class="muted">破線は基準の1倍、ドットは現在の入力データを示します。</span>
+    </div>
     <div class="chart-grid">
-      <article class="card chart-card"><h3>推定値と不確実性</h3><p class="muted">点が推定値、横線が不確かさの範囲です。基準の1より大きいほど、報告が目立つ方向です。</p><canvas id="forest" role="img" aria-label="4手法の推定値と区間"></canvas><p class="caption">倍率に換算しても、PRR・RORとBCPNN・EBGMで比較する背景や推定対象には違いがあります。</p></article>
       <article class="card chart-card">
-        <h3>報告件数を増やすとどう変わる？</h3><p class="muted">4セルを同じ倍率で増やした場合。報告割合を固定し、データ量の影響を見ます。</p>
-        <div class="switch"><button id="show-estimates" type="button" aria-pressed="true">点推定</button><button id="show-lower" type="button" aria-pressed="false">区間の下限</button></div>
-        <div class="chart-legend" id="chart-legend"></div><canvas id="trend" role="img" aria-label="報告数増加による4手法の変化"></canvas>
-        <div class="scale-line"><label for="trend-scale">報告件数の倍率</label><input type="range" id="trend-scale" min="0" max="8" step="1" value="0"><output id="trend-multiplier">1倍</output></div>
-        <p class="trend-count" id="trend-count"></p><div class="trend-result" id="trend-results"></div>
-        <p class="caption">0・無限大・算出できない値は対数グラフの点を省略しています。値欄で確認できます。</p>
+        <h3>対象薬の報告割合を変えるとどう変わる？</h3>
+        <p class="muted">対象薬の報告総数とその他の薬剤の件数を固定し、対象薬の有害事象あり・なし（aとb）の内訳を変えます。</p>
+        <canvas id="rate-chart" class="combined-chart" role="img" aria-label="対象薬の報告割合を変えたときの4手法の変化"></canvas>
+        <p class="trend-count" id="rate-count"></p>
+      </article>
+      <article class="card chart-card">
+        <h3>報告件数を増やすとどう変わる？</h3>
+        <p class="muted">4セルを同じ倍率で増やします。報告割合を固定し、報告数の影響を見ます。</p>
+        <canvas id="trend-chart" class="combined-chart" role="img" aria-label="報告件数を増やしたときの4手法の変化"></canvas>
+        <p class="trend-count" id="trend-count"></p>
       </article>
     </div>
+    <p class="muted">縦軸は対数目盛で、同じ間隔が同じ倍率の変化を表します。PRR・RORはその他の薬剤との比較、BCPNN・EBGMは全体の報告から見込まれる値を使った推定です。0・無限大・算出できない値は対数目盛に表示できないため、線を途切れさせています。</p>
   </section>
   <section aria-labelledby="lesson-title">
     <div class="section-head"><h2 id="lesson-title">4手法は何を見ているのか</h2><p class="muted">はじめてシグナル検出を学ぶ方へ</p></div>
@@ -203,7 +207,7 @@ canvas{display:block;width:100%;height:250px}
   </section>
   <section aria-labelledby="methods-title"><h2 id="methods-title">計算方法・出典</h2>
     <details class="details" id="prr-ror-method"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
-    <details class="details" id="bcpnn-method"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフの倍率は 2<sup>IC</sup>、区間も同様に変換しています。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
+    <details class="details" id="bcpnn-method"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフは 2<sup>IC</sup> に換算して表示します。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
     <details class="details" id="ebgm-method"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
     <details class="details"><summary>出典・解釈の注意事項</summary><ul>
       <li>Evans SJ et al. (2001). <a href="https://pubmed.ncbi.nlm.nih.gov/11828828/" target="_blank" rel="noopener">Use of proportional reporting ratios for signal generation</a></li>
@@ -432,7 +436,7 @@ function bcpnn(data){
   const half=2*Math.sqrt(variance);
   return {value,lower:value-half,upper:value+half};
 }
-function invalidResult(){return {value:NaN,lower:NaN,upper:NaN,plot:NaN,plotLow:NaN,plotHigh:NaN,flag:null}}
+function invalidResult(){return {value:NaN,lower:NaN,upper:NaN,flag:null}}
 function calculate(cells,correct,prior){
   const raw=counts(cells);
   if(!raw.valid)return {raw,corrected:false,chi2:NaN,measures:METHODS.map(invalidResult)};
@@ -444,16 +448,16 @@ function calculate(cells,correct,prior){
   const ic=bcpnn(raw),eb=empiricalBayes(raw.a,raw.expected,prior);
   const rawPRR=ratio(raw.target,raw.background);
   const chi2=raw.n*(raw.a*raw.d-raw.b*raw.c)**2/(raw.x*raw.other*raw.y*raw.absent);
-  const result=(value,lower,upper,flag)=>({value,lower,upper,plot:value,plotLow:lower,plotHigh:upper,flag});
+  const result=(value,lower,upper,flag)=>({value,lower,upper,flag});
   return {raw,corrected,chi2,measures:[
     result(prr,pl,pu,Number.isFinite(rawPRR)?raw.a>=3&&rawPRR>=2&&chi2>=4:null),
     result(ror,rl,ru,Number.isFinite(rl)?rl>1:null),
-    {...ic,plot:2**ic.value,plotLow:2**ic.lower,plotHigh:2**ic.upper,flag:ic.lower>0},
+    {...ic,flag:ic.lower>0},
     result(eb.value,eb.lower,eb.upper,eb.lower>=2)
   ]};
 }
 const reference=referenceData();
-let prior,selectedScenario=0,current=null,trends=[],mode="estimate";
+let prior,selectedScenario=0,current=null,trends=[],rateTrends=[];
 const inputs=["a","b","c","d"].map(byId);
 function createUI(){
   SCENARIOS.forEach((scenario,i)=>{
@@ -471,37 +475,28 @@ function createUI(){
       '<div class="interval"><span class="muted" id="'+m.id+'-interval-label"></span><strong id="'+m.id+'-interval">—</strong></div>'+
       '<span class="flag" id="'+m.id+'-flag">—</span><p class="rule">'+m.rule+'</p>';
     byId("results").append(item);
-    const legend=document.createElement("span");legend.className="chart-label";legend.style.setProperty("--method",m.color);
-    legend.innerHTML="<i></i>"+m.name;byId("chart-legend").append(legend);
-    const value=document.createElement("div");value.style.setProperty("--method",m.color);
-    value.innerHTML="<span>"+m.name+'</span><strong id="trend-'+m.id+'">—</strong>';
-    byId("trend-results").append(value);
+    const name=m.id==="ic"?"BCPNN（倍率換算）":m.name;
+    const legend=document.createElement("span");
+    legend.style.setProperty("--method",m.color);
+    legend.innerHTML="<i></i>"+name;byId("series-legend").append(legend);
+
   }
   inputs.forEach(input=>input.addEventListener("input",()=>{selectedScenario=-1;updateSelection();update()}));
   byId("correction").addEventListener("change",update);
   byId("reset").addEventListener("click",()=>{
-    byId("correction").checked=false;byId("trend-scale").value="0";setMode("estimate");setScenario(0);
+    byId("correction").checked=false;setScenario(0);
   });
-  byId("trend-scale").addEventListener("input",updateTrendView);
-  byId("show-estimates").addEventListener("click",()=>setMode("estimate"));
-  byId("show-lower").addEventListener("click",()=>setMode("lower"));
   for(const id of ["prr-ror-method","bcpnn-method","ebgm-method"]){
     const details=byId(id);
     if(window.location.hash==="#"+id)details.open=true;
   }
-  const observer=new ResizeObserver(()=>{if(current){drawForest();drawTrend()}});
-  ["forest","trend"].forEach(id=>observer.observe(byId(id)));
-}
-function setMode(value){
-  mode=value;
-  byId("show-estimates").setAttribute("aria-pressed",String(mode==="estimate"));
-  byId("show-lower").setAttribute("aria-pressed",String(mode==="lower"));
-  updateTrendView();
+  const observer=new ResizeObserver(()=>{if(current){drawRateCharts();drawTrendCharts()}});
+  ["rate-chart","trend-chart"].forEach(id=>observer.observe(byId(id)));
 }
 function setScenario(index){
   selectedScenario=index;
   SCENARIOS[index].cells.forEach((value,i)=>inputs[i].value=String(value));
-  byId("trend-scale").value="0";updateSelection();update();
+  updateSelection();update();
 }
 function updateSelection(){
   document.querySelectorAll("[data-scenario]").forEach(button=>{
@@ -514,10 +509,31 @@ function readCells(){
   const values=inputs.map(input=>input.value.trim()===""?NaN:Number(input.value));
   return values.every(value=>Number.isInteger(value)&&value>=0&&value<=1000000)?values:null;
 }
+function describeData(data){
+  const r=data.raw;
+  if(!r.valid)return "比較には各薬剤群と、有害事象あり・なしの周辺合計がどちらも正であることが必要です。";
+  return "観測／期待比（調整前）は "+format(r.a/r.expected)+
+    "。Pearson χ² = "+format(data.chi2)+"。"+(data.corrected?" PRR・RORには0.5補正を適用中です。":"");
+}
+// Invisible copies reserve the tallest preset description at the current width.
+// The editable data can still expand naturally when more space is needed.
+function reserveScenarioSpace(){
+  const reserve=byId("interpret-reserve");
+  for(const scenario of SCENARIOS){
+    const corrections=scenario.cells.some(value=>value===0)?[false,true]:[false];
+    for(const correct of corrections){
+      const row=document.createElement("div");
+      const note=document.createElement("p");note.textContent=scenario.note;
+      const insight=document.createElement("p");insight.className="muted";
+      insight.textContent=describeData(calculate(scenario.cells,correct,prior));
+      row.append(note,insight);reserve.append(row);
+    }
+  }
+}
 function update(){
   const cells=readCells();
   byId("input-error").textContent=cells?"":"各セルは0〜1,000,000の整数を入力してください。";
-  if(!cells){current=null;trends=[];clearDisplay();return}
+  if(!cells){current=null;trends=[];rateTrends=[];clearDisplay();return}
   current=calculate(cells,byId("correction").checked,prior);
   const r=current.raw;
   const totals={row1:r.x,row2:r.other,col1:r.y,col2:r.absent,total:r.n};
@@ -526,28 +542,24 @@ function update(){
   byId("other-rate").textContent=proportion(r.background);
   byId("observed").textContent=countFormat.format(r.a);
   byId("expected").textContent=format(r.expected);
-  if(!r.valid)byId("data-insight").textContent="比較には各薬剤群と、有害事象あり・なしの周辺合計がどちらも正であることが必要です。";
-  else byId("data-insight").textContent="観測／期待比（調整前）は "+format(r.a/r.expected)+
-    "。Pearson χ² = "+format(current.chi2)+"。"+(current.corrected?" PRR・RORには0.5補正を適用中です。":"");
+  byId("data-insight").textContent=describeData(current);
   renderResults(current);
   trends=FACTORS.map(factor=>calculate(cells.map(n=>n*factor),byId("correction").checked,prior));
-  drawForest();updateTrendView();
+  buildRateTrends();drawRateCharts();drawTrendCharts();
 }
 function clearDisplay(){
   ["row1","row2","col1","col2","total","target-rate","other-rate","observed","expected"].forEach(id=>byId(id).textContent="—");
   byId("data-insight").textContent="有効な件数を入力すると、グラフと計算結果が更新されます。";
   renderResults({measures:METHODS.map(invalidResult),corrected:false});
-  ["forest","trend"].forEach(id=>{
-    const {ctx}=setupCanvas(byId(id));ctx.fillStyle="#526778";ctx.fillText("有効な件数を入力してください",12,30);
-  });
-  byId("trend-count").textContent="—";
-  METHODS.forEach(m=>byId("trend-"+m.id).textContent="—");
+  byId("rate-count").textContent="—";byId("trend-count").textContent="—";
+  emptyChart(byId("rate-chart"),"有効な件数を入力");
+  emptyChart(byId("trend-chart"),"有効な件数を入力");
 }
 function renderResults(data){
   data.measures.forEach((result,i)=>{
     const m=METHODS[i];
     byId(m.id+"-value").textContent=format(result.value);
-    byId(m.id+"-alt").textContent=i===2?"倍率換算 2^IC = "+format(result.plot):i<2?
+    byId(m.id+"-alt").textContent=i===2?"IC（0が基準）":i<2?
       (data.corrected?"0.5補正を適用":"補正なし"):"事後分布の幾何平均";
     byId(m.id+"-interval-label").textContent=i===2?"IC025 〜 IC975（近似）":i===3?"EB05 〜 EB95（90%信用区間）":"95%信頼区間";
     byId(m.id+"-interval").textContent=Number.isFinite(result.lower)&&Number.isFinite(result.upper)?
@@ -557,115 +569,115 @@ function renderResults(data){
     flag.className="flag "+(result.flag==null?"unavailable":result.flag?"yes":"");
   });
 }
-function updateTrendView(){
-  if(!current||!trends.length)return;
-  const index=Number(byId("trend-scale").value),factor=FACTORS[index],data=trends[index],r=data.raw;
-  byId("trend-multiplier").textContent=factor+"倍";
-  byId("trend-count").textContent="観測件数 a = "+countFormat.format(r.a)+"件　期待件数 = "+format(r.expected)+"件　全報告数 = "+countFormat.format(r.n)+"件";
-  data.measures.forEach((result,i)=>byId("trend-"+METHODS[i].id).textContent=format(mode==="lower"?result.plotLow:result.plot));
-  drawTrend();
+function buildRateTrends(){
+  const r=current.raw;
+  byId("trend-count").textContent="1倍は現在の全報告数 "+countFormat.format(r.n)+"件です。";
+  if(!r.x||!r.other){
+    rateTrends=[];
+    byId("rate-count").textContent="対象薬・その他の薬剤の報告総数が必要です。";
+    return;
+  }
+  const steps=Math.min(60,r.x);
+  const candidates=new Set(Array.from({length:steps+1},(_,i)=>Math.round(i*r.x/steps)));
+  candidates.add(r.a);
+  rateTrends=[...candidates].sort((a,b)=>a-b).map(a=>({
+    x:a/r.x*100,
+    result:calculate([a,r.x-a,r.c,r.d],byId("correction").checked,prior)
+  }));
+  byId("rate-count").textContent="対象薬の報告総数 "+countFormat.format(r.x)+"件、その他の薬剤の報告割合 "+proportion(r.background)+"（固定）。";
 }
 function setupCanvas(canvas){
   const {width,height}=canvas.getBoundingClientRect(),scale=Math.max(1,window.devicePixelRatio||1);
   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
   const ctx=canvas.getContext("2d");
   ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,width,height);
-  ctx.font='12px "Yu Gothic UI", Meiryo, sans-serif';ctx.textBaseline="middle";
+  ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';ctx.textBaseline="middle";
   return {ctx,width,height};
 }
-function domain(values){
-  const valid=values.filter(v=>v>0&&Number.isFinite(v)).map(Math.log2);
-  let lo=Math.min(-1,...valid),hi=Math.max(1,...valid);
-  lo=Math.floor(lo*2)/2;hi=Math.ceil(hi*2)/2;
-  if(hi-lo<2){lo-=.5;hi+=.5}
-  return [lo,hi];
+function emptyChart(canvas,message){
+  const {ctx,width,height}=setupCanvas(canvas);
+  ctx.fillStyle="#526778";ctx.textAlign="center";ctx.fillText(message,width/2,height/2);
+  canvas.setAttribute("aria-label",message);
 }
-function ticks(lo,hi){
-  const step=Math.max(.5,Math.ceil((hi-lo)/6*2)/2),result=[];
-  for(let t=Math.ceil(lo/step)*step;t<=hi+.001;t+=step)result.push(t);
-  if(lo<=0&&hi>=0&&!result.some(t=>Math.abs(t)<.001))result.push(0);
-  return result.sort((a,b)=>a-b);
-}
-function dot(ctx,x,y,color,r=5){
+function dot(ctx,x,y,color,r=4){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
 }
-function drawForest(){
-  if(!current)return;
-  const {ctx,width,height}=setupCanvas(byId("forest")),measures=current.measures;
-  const [lo,hi]=domain(measures.flatMap(m=>[m.plot,m.plotLow,m.plotHigh]));
-  const left=76,right=18,top=18,bottom=35,pw=Math.max(1,width-left-right);
-  const x=v=>left+(Math.log2(v)-lo)/(hi-lo)*pw;
-  const rowY=i=>top+18+i*(height-top-bottom-32)/3;
-  ctx.textAlign="center";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
-  for(const t of ticks(lo,hi)){
-    const px=left+(t-lo)/(hi-lo)*pw;
-    ctx.strokeStyle=t===0?"#7a929d":"#e3eaee";ctx.lineWidth=t===0?1.5:1;ctx.setLineDash(t===0?[4,4]:[]);
-    ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,height-bottom);ctx.stroke();
-    ctx.setLineDash([]);ctx.fillStyle="#536c79";ctx.fillText(format(2**t).replace(/\.00$/,""),px,height-bottom+13);
-  }
-  ctx.font='13px "Yu Gothic UI", Meiryo, sans-serif';
-  measures.forEach((m,i)=>{
-    const y=rowY(i),method=METHODS[i];
-    ctx.textAlign="left";ctx.fillStyle=method.color;ctx.fillText(method.name,4,y);
-    if(m.plotLow>0&&m.plotHigh>0&&Number.isFinite(m.plotLow)&&Number.isFinite(m.plotHigh)){
-      const a=x(m.plotLow),b=x(m.plotHigh);
-      ctx.strokeStyle=method.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y);ctx.lineTo(b,y);
-      ctx.moveTo(a,y-5);ctx.lineTo(a,y+5);ctx.moveTo(b,y-5);ctx.lineTo(b,y+5);ctx.stroke();
-    }
-    if(m.plot>0&&Number.isFinite(m.plot))dot(ctx,x(m.plot),y,method.color,6);
-    else{
-      ctx.fillStyle="#6a7983";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
-      ctx.fillText(m.plot===Infinity?"∞（対数軸外）":m.plot===0?"0（対数軸外）":"算出不可",left+5,y);
-      ctx.font='13px "Yu Gothic UI", Meiryo, sans-serif';
-    }
-  });
-  ctx.textAlign="center";ctx.fillStyle="#526778";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
-  ctx.fillText("報告の相対的な倍率（対数目盛）",left+pw/2,height-5);
-  byId("forest").setAttribute("aria-label",METHODS.map((m,i)=>m.name+" "+format(measures[i].plot)+
-    "、区間 "+format(measures[i].plotLow)+"〜"+format(measures[i].plotHigh)).join("。"));
+// Only the IC is transformed for the shared ratio axis. The results card keeps the IC.
+function graphValue(result,index){
+  if(!result)return NaN;
+  const value=result.measures[index].value;
+  return METHODS[index].id==="ic"?2**value:value;
 }
-function drawTrend(){
-  if(!current||!trends.length)return;
-  const {ctx,width,height}=setupCanvas(byId("trend")),field=mode==="lower"?"plotLow":"plot";
-  const values=trends.flatMap(t=>t.measures.map(m=>m[field]));
-  const [lo,hi]=domain(values),left=55,right=20,top=14,bottom=38;
-  const pw=Math.max(1,width-left-right),ph=height-top-bottom;
-  const x=f=>left+Math.log(f)/Math.log(FACTORS.at(-1))*pw;
-  const y=v=>top+(hi-Math.log2(v))/(hi-lo)*ph;
-  ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';ctx.textAlign="right";
-  for(const t of ticks(lo,hi)){
-    const py=top+(hi-t)/(hi-lo)*ph;
-    ctx.strokeStyle=t===0?"#7a929d":"#e3eaee";ctx.lineWidth=t===0?1.5:1;ctx.setLineDash(t===0?[4,4]:[]);
-    ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(width-right,py);ctx.stroke();
-    ctx.setLineDash([]);ctx.fillStyle="#536c79";ctx.fillText(format(2**t).replace(/\.00$/,""),left-7,py);
+function logAxis(values){
+  const exponents=values.filter(v=>v>0&&Number.isFinite(v)).map(Math.log2);
+  const lo=Math.floor(Math.min(-1,...exponents)*2)/2;
+  const hi=Math.ceil(Math.max(1,...exponents)*2)/2;
+  const step=Math.max(.5,Math.ceil((hi-lo)/6*2)/2);
+  const ticks=[];
+  for(let t=Math.ceil(lo/step)*step;t<=hi+.001;t+=step)ticks.push(t);
+  if(!ticks.some(t=>Math.abs(t)<.001))ticks.push(0);
+  return {lo,hi,ticks:ticks.sort((a,b)=>a-b)};
+}
+function plotComparison(prefix,series,selection,axis){
+  const canvas=byId(prefix+"-chart");
+  if(!series.length){emptyChart(canvas,"有効な件数を入力");return}
+  const points=[...series];
+  if(selection&&!points.some(point=>point.x===selection.x))points.push(selection);
+  points.sort((a,b)=>a.x-b.x);
+  const values=points.flatMap(point=>METHODS.map((_,i)=>graphValue(point.result,i)));
+  if(!values.some(v=>v>0&&Number.isFinite(v))){
+    emptyChart(canvas,"対数目盛に表示できる値がありません。");return;
   }
-  ctx.textAlign="center";ctx.fillStyle="#536c79";
-  const showFactors=width<450?[1,5,20,100,200]:FACTORS;
-  for(const f of showFactors)ctx.fillText(f+"×",x(f),height-bottom+13);
-  ctx.fillText("元の表に対する報告件数の倍率（対数目盛）",left+pw/2,height-6);
-  const selected=Number(byId("trend-scale").value),px=x(FACTORS[selected]);
-  ctx.strokeStyle="#a9c3c1";ctx.lineWidth=1;ctx.setLineDash([3,3]);
-  ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,height-bottom);ctx.stroke();ctx.setLineDash([]);
-  METHODS.forEach((method,i)=>{
-    ctx.strokeStyle=method.color;ctx.lineWidth=2.3;ctx.beginPath();let connected=false;
-    for(const [j,trend] of trends.entries()){
-      const value=trend.measures[i][field];
+  const {ctx,width,height}=setupCanvas(canvas);
+  const {lo,hi,ticks}=logAxis(values);
+  const left=width<400?52:62,right=20,top=13,bottom=34,pw=Math.max(1,width-left-right),ph=height-top-bottom;
+  const px=x=>left+x/axis.max*pw;
+  const py=v=>top+(hi-Math.log2(v))/(hi-lo)*ph;
+  ctx.textAlign="right";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
+  for(const t of ticks){
+    const y=top+(hi-t)/(hi-lo)*ph;
+    ctx.strokeStyle=t===0?"#80939e":"#e3eaee";ctx.lineWidth=t===0?1.4:1;ctx.setLineDash(t===0?[4,4]:[]);
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#526778";ctx.fillText(format(2**t).replace(/\.00$/,""),left-7,y);
+  }
+  for(const t of axis.ticks){
+    const x=px(t.x);
+    ctx.strokeStyle="#e8edef";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,height-bottom);ctx.stroke();
+    ctx.fillStyle="#526778";ctx.textAlign=t.x===0?"left":t.x===axis.max?"right":"center";
+    ctx.fillText(t.label,x,height-bottom+13);
+  }
+  ctx.textAlign="center";ctx.fillStyle="#526778";ctx.fillText(axis.label,left+pw/2,height-5);
+  METHODS.forEach((m,i)=>{
+    ctx.strokeStyle=m.color;ctx.lineWidth=2.3;ctx.beginPath();
+    let connected=false;
+    for(const point of points){
+      const value=graphValue(point.result,i);
       if(!(value>0)||!Number.isFinite(value)){connected=false;continue}
-      const xx=x(FACTORS[j]),yy=y(value);
-      if(connected)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+      const x=px(point.x),y=py(value);
+      if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);
       connected=true;
     }
     ctx.stroke();
-    for(const [j,trend] of trends.entries()){
-      const value=trend.measures[i][field];
-      if(value>0&&Number.isFinite(value))dot(ctx,x(FACTORS[j]),y(value),method.color,j===selected?5:2.8);
-    }
+    const selected=graphValue(selection?.result,i);
+    if(selection&&selected>0&&Number.isFinite(selected))dot(ctx,px(selection.x),py(selected),m.color,5.5);
   });
-  byId("trend").setAttribute("aria-label",METHODS.map((m,i)=>m.name+" "+format(trends[0].measures[i][field])+
-    "から"+format(trends.at(-1).measures[i][field])).join("。"));
+  canvas.setAttribute("aria-label","4手法の推定値の変化。BCPNNはICの倍率換算。現在の入力データの点は"+
+    METHODS.map((m,i)=>m.name+" "+format(graphValue(selection?.result,i))).join("、"));
 }
-
+function drawRateCharts(){
+  if(!current)return;
+  const r=current.raw;
+  const selection=r.x?{x:r.target*100,result:current}:null;
+  const axis={max:100,label:"対象薬の報告割合",ticks:[0,25,50,75,100].map(x=>({x,label:x+"%"}))};
+  plotComparison("rate",rateTrends,selection,axis);
+}
+function drawTrendCharts(){
+  if(!current||!trends.length)return;
+  const series=trends.map((result,x)=>({x,result}));
+  const axis={max:FACTORS.length-1,label:"元の報告件数に対する倍率",ticks:[0,2,4,6,8].map(x=>({x,label:FACTORS[x]+"倍"}))};
+  plotComparison("trend",series,series[0],axis);
+}
 function renderPrior(){
   byId("reference-summary").textContent="参照表の有効セル数 "+countFormat.format(reference.cells.length)+
     "、ゼロセル "+countFormat.format(reference.zeros)+"、総件数 "+countFormat.format(reference.total)+"。";
@@ -680,6 +692,7 @@ function renderPrior(){
 createUI();
 prior=fitPrior(reference);
 renderPrior();
+reserveScenarioSpace();
 setScenario(0);
 </script>
 </body>
