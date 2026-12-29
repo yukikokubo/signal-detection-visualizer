@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>薬剤シグナル検出の4手法比較</title>
+<style>
+:root{color-scheme:light;--ink:#173143;--muted:#526778;--paper:#f2f6f7;--line:#d9e3e7;--accent:#146e69;--prr:#355f91;--ror:#745397;--ic:#178177;--eb:#b36b32}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #319b91;outline-offset:3px}
+a{color:var(--accent);text-underline-offset:3px}
+.wrap{width:min(100%,1400px);margin:auto;padding-inline:30px}
+header{background:#173647;color:white;padding:25px 0;border-bottom:4px solid #74bbb0}
+header .subtitle{margin:0 0 4px;color:#c5e1dd;font-size:13px;letter-spacing:.05em}
+h1{font-size:clamp(25px,3.2vw,40px);line-height:1.23;margin:0 0 8px}
+header p{margin:0;color:#eff7f8}
+main{padding-block:20px 48px}
+section{margin-bottom:20px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 22px;box-shadow:0 2px 10px #18374705;min-width:0}
+h2{font-size:22px;line-height:1.3;margin:0 0 8px}
+h3{font-size:17px;line-height:1.35;margin:0 0 7px}
+p{margin:7px 0}
+.muted{color:var(--muted);font-size:13px}
+.intro{padding:12px 16px;border-left:4px solid var(--accent);background:#e8f2f0;border-radius:8px}
+.intro p{margin:4px 0 0}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+.section-head h2,.section-head p{margin:0}
+.scenarios{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.scenarios button,.switch button{border:1px solid #ccdde0;background:#f7fafb;color:#314e60;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:14px;font-weight:600}
+.scenarios button:hover,.switch button:hover{border-color:#398b82;color:var(--accent)}
+.scenarios button[aria-pressed=true],.switch button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.input-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.input-grid>div{min-width:0}
+.contingency{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;table-layout:fixed;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.contingency th,.contingency td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.contingency th:last-child,.contingency td:last-child{border-right:0}
+.contingency tr:last-child>*{border-bottom:0}
+.contingency thead th{background:#eaf1f4;color:#345367}
+.contingency thead th:first-child{width:26%}
+.contingency thead th:last-child{width:17%}
+.contingency tbody th{background:#f5f8f9;text-align:left}
+.contingency .sum{background:#f4f7f8;font-weight:700;font-variant-numeric:tabular-nums}
+.cell-label{display:flex;align-items:center;gap:6px}
+.cell-letter{color:#55727e;font-size:12px;font-weight:700}
+.cell-input{min-width:0;width:100%;border:1px solid #bad0d4;border-radius:5px;background:white;padding:7px 4px;color:#173143;font-weight:700;text-align:center;appearance:textfield;font-variant-numeric:tabular-nums}
+.cell-input::-webkit-inner-spin-button,.cell-input::-webkit-outer-spin-button{appearance:none;margin:0}
+.cell-input:invalid{border-color:#b14d3d;background:#fff2ef}
+.primary-cell{background:#e4f4ed}
+.primary-cell .cell-input{border-color:#65a698}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:9px 0}
+.controls label{font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
+input[type=checkbox],input[type=range]{accent-color:var(--accent)}
+.reset{background:none;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:3px 0;font-size:13px}
+.error{color:#9e392e;font-size:13px;font-weight:700;margin:3px 0}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.metric{border:1px solid var(--line);background:#f5f8fa;border-radius:8px;padding:9px 12px;min-width:0}
+.metric span,.metric small{display:block;color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:24px;line-height:1.5;color:#173c4b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric.accent{background:#e8f4ef;border-color:#c8e4d8}
+.interpret{padding:10px 12px;background:#f3f7f7;border:1px solid var(--line);border-radius:7px;font-size:13px}
+.interpret p{margin:0}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.result{padding:14px 15px;border-top:4px solid var(--method)}
+.result-header{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.result h3{color:var(--method);font-size:20px;margin:0}
+.result .name{color:var(--muted);font-size:12px}
+.result .value{font-size:32px;font-weight:750;line-height:1.35;margin:7px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result .alternate{font-size:12px;min-height:21px;color:var(--muted)}
+.result .interval{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.result .interval strong{display:block;font-size:15px}
+.flag{display:inline-block;border:1px solid #d8e3e4;background:#f5f8f9;color:#4c6271;border-radius:5px;font-size:12px;padding:3px 8px;margin:8px 0 0;font-weight:650}
+.flag.yes{color:#146451;background:#e4f3eb;border-color:#b5dac7}
+.flag.unavailable{color:#7a6850;background:#f7f3eb;border-color:#e2dacb}
+.result .rule{font-size:11px;color:var(--muted);margin:5px 0 0}
+.chart-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:12px}
+.chart-card{min-width:0}
+.chart-card .caption{font-size:12px;color:var(--muted);margin:5px 0 0}
+canvas{display:block;width:100%;height:250px}
+#trend{height:275px}
+.chart-label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chart-label i{display:inline-block;width:12px;height:4px;border-radius:4px;background:var(--method)}
+.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:7px 0 3px}
+.switch{display:flex;gap:6px;margin:8px 0 3px}
+.switch button{padding:4px 10px;font-size:12px}
+.scale-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:7px 0}
+.scale-line label,.scale-line output{font-size:13px;font-weight:650}
+.scale-line input{width:100%}
+.trend-result{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.trend-result div{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:#f7fafb;min-width:0}
+.trend-result span{display:block;font-size:11px;color:var(--method)}
+.trend-result strong{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trend-count{font-size:12px;color:var(--muted);margin:0}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lesson{border-top:3px solid var(--method)}
+.lesson h3{color:var(--method)}
+.formula{background:#f5f8fa;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.lesson p{font-size:14px}
+.callout{background:#edf5f3;border:1px solid #c8dfda;border-radius:8px;padding:12px 15px;font-size:14px;margin-top:12px}
+.details{padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:white;margin:10px 0}
+.details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.details p,.details li{font-size:13px}
+.details ul{margin:7px 0;padding-left:22px}
+.reference-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.reference-table th,.reference-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right}
+.reference-table th:first-child,.reference-table td:first-child{text-align:left}
+.reference-table thead th{background:#edf3f4}
+.footer{color:var(--muted);font-size:12px}
+@media(max-width:1050px){.input-grid,.chart-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.trend-result{grid-template-columns:repeat(2,minmax(0,1fr))}.scenarios button{font-size:12px;padding:6px 9px}}
+@media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios,.scale-line,.switch{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="subtitle">医薬品安全性情報の学習用シミュレーター</p>
+  <h1>薬剤シグナル検出の4手法比較</h1>
+  <p>PRR・ROR・BCPNN・EBGMで同じ報告データを分析し、報告数や有害事象の頻度によって推定値と不確実性がどう変化するかを確認できます。</p>
+</div></header>
+<main class="wrap">
+  <section class="intro" aria-label="シグナル検出とは">
+    <strong>シグナル検出とは？</strong>
+    <p>ある薬剤と有害事象の組み合わせが、他の報告と比べてどの程度目立つかを調べ、検討すべき組み合わせを探す方法です。ここでは仮想データを使います。報告割合や推定値は発症率や因果関係を表すものではありません。</p>
+  </section>
+  <section class="card" aria-labelledby="input-title">
+    <div class="section-head"><h2 id="input-title">報告データを入力</h2><p class="muted">シナリオを選ぶか、表の4つの件数を自由に変更</p></div>
+    <div class="scenarios" id="scenarios" aria-label="シナリオ"></div>
+    <div class="input-grid">
+      <div>
+        <table class="contingency" aria-label="薬剤と有害事象の2×2分割表">
+          <thead><tr><th scope="col">報告対象</th><th scope="col">対象の有害事象あり</th><th scope="col">対象の有害事象なし</th><th scope="col">合計</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">対象薬</th><td class="primary-cell"><div class="cell-label"><span class="cell-letter">a</span><input class="cell-input" id="a" aria-label="a 対象薬・対象の有害事象あり" type="number" min="0" max="1000000" step="1" value="1"></div></td><td><div class="cell-label"><span class="cell-letter">b</span><input class="cell-input" id="b" aria-label="b 対象薬・対象の有害事象なし" type="number" min="0" max="1000000" step="1" value="19"></div></td><td class="sum" id="row1"></td></tr>
+            <tr><th scope="row">その他の薬剤</th><td><div class="cell-label"><span class="cell-letter">c</span><input class="cell-input" id="c" aria-label="c その他の薬剤・対象の有害事象あり" type="number" min="0" max="1000000" step="1" value="10"></div></td><td><div class="cell-label"><span class="cell-letter">d</span><input class="cell-input" id="d" aria-label="d その他の薬剤・対象の有害事象なし" type="number" min="0" max="1000000" step="1" value="990"></div></td><td class="sum" id="row2"></td></tr>
+            <tr><th scope="row">合計</th><td class="sum" id="col1"></td><td class="sum" id="col2"></td><td class="sum" id="total"></td></tr>
+          </tbody>
+        </table>
+        <div class="controls"><label><input id="correction" type="checkbox">ゼロセルがあればPRR・RORに0.5補正</label><button class="reset" id="reset" type="button">初期データに戻す</button></div>
+        <div class="error" id="input-error" role="status"></div>
+        <p class="muted">1報告を、有害事象あり・なし、対象薬・その他の薬剤に分類する学習用の分割表です。</p>
+      </div>
+      <div>
+        <div class="metric-grid">
+          <div class="metric accent"><span>対象薬の報告割合</span><strong id="target-rate">—</strong><small>a ÷ (a+b)</small></div>
+          <div class="metric"><span>その他の薬剤の報告割合</span><strong id="other-rate">—</strong><small>c ÷ (c+d)</small></div>
+          <div class="metric"><span>観測件数</span><strong id="observed">—</strong><small>入力した件数 a</small></div>
+          <div class="metric"><span>独立を仮定した期待件数</span><strong id="expected">—</strong><small>(a+b) × (a+c) ÷ 全報告数</small></div>
+        </div>
+        <div class="interpret"><p id="scenario-help"></p><p id="data-insight" class="muted"></p></div>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="result-title">
+    <div class="section-head"><h2 id="result-title">4手法の計算結果</h2><p class="muted">判定例は学習用の統計的な目安です</p></div>
+    <div class="result-grid" id="results" aria-live="polite"></div>
+    <p class="muted">PRR・RORは対数Wald 95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間（EB05〜EB95）。信用区間と信頼区間の意味や水準は異なります。</p>
+  </section>
+  <section aria-labelledby="charts-title">
+    <div class="section-head"><h2 id="charts-title">グラフで違いを確認</h2><p class="muted">比較のためICは 2<sup>IC</sup> に換算した対数目盛を使用</p></div>
+    <div class="chart-grid">
+      <article class="card chart-card"><h3>推定値と不確実性</h3><p class="muted">点が推定値、横線が区間です。1が独立・同水準の基準です。</p><canvas id="forest" role="img" aria-label="4手法の推定値と区間"></canvas><p class="caption">倍率に換算しても、PRR・RORとBCPNN・EBGMで比較する背景や推定対象には違いがあります。</p></article>
+      <article class="card chart-card">
+        <h3>報告件数を増やすとどう変わる？</h3><p class="muted">4セルを同じ倍率で増やした場合。報告割合を固定し、データ量の影響を見ます。</p>
+        <div class="switch"><button id="show-estimates" type="button" aria-pressed="true">点推定</button><button id="show-lower" type="button" aria-pressed="false">区間の下限</button></div>
+        <div class="chart-legend" id="chart-legend"></div><canvas id="trend" role="img" aria-label="報告数増加による4手法の変化"></canvas>
+        <div class="scale-line"><label for="trend-scale">報告件数の倍率</label><input type="range" id="trend-scale" min="0" max="8" step="1" value="0"><output id="trend-multiplier">1倍</output></div>
+        <p class="trend-count" id="trend-count"></p><div class="trend-result" id="trend-results"></div>
+        <p class="caption">0・無限大・算出できない値は対数グラフの点を省略しています。値欄で確認できます。</p>
+      </article>
+    </div>
+  </section>
+  <section aria-labelledby="lesson-title">
+    <div class="section-head"><h2 id="lesson-title">4手法は何を見ているのか</h2><p class="muted">はじめてシグナル検出を学ぶ方へ</p></div>
+    <div class="lesson-grid">
+      <article class="card lesson" style="--method:var(--prr)"><h3>PRR <span class="muted">比例報告比</span></h3><p><strong>報告された有害事象の割合を比べる方法。</strong> 対象薬の報告割合が5%、その他の薬剤が1%なら、PRRは5です。</p><div class="formula">PRR = [a / (a+b)] ÷ [c / (c+d)]</div><p>計算が直感的で、割合の比として説明できます。少数の報告では1件の追加によって値が大きく変わることがあります。</p><p class="muted">判定例　報告3件以上、PRR ≥ 2、Pearson χ² ≥ 4（Evansら）。</p></article>
+      <article class="card lesson" style="--method:var(--ror)"><h3>ROR <span class="muted">報告オッズ比</span></h3><p><strong>有害事象あり・なしのオッズを比べる方法。</strong> オッズは「ありの件数 ÷ なしの件数」。対象薬とその他の薬剤それぞれで求めて比較します。</p><div class="formula">ROR = (a / b) ÷ (c / d) = ad / bc</div><p>有害事象の報告割合が十分小さいとPRRに近づきます。報告割合が大きい場合は、同じデータでもPRRとの差が目立ちます。</p><p class="muted">判定例　95%信頼区間の下限 &gt; 1。</p></article>
+      <article class="card lesson" style="--method:var(--ic)"><h3>BCPNN <span class="muted">ベイズ信頼伝播ニューラルネットワーク</span></h3><p><strong>実際の報告数と期待件数の関係を、ベイズ推定で調整する方法。</strong> 情報成分（IC）が0なら独立の基準、正なら期待より目立つ方向です。</p><div class="formula">IC の考え方 = log₂(観測件数 / 期待件数) をベイズ調整</div><p>ICは対数尺度です。IC = 1は倍率換算で2、IC = 2は4に相当します。少ない報告では事前情報の影響と不確実性が大きくなります。</p><p class="muted">判定例　近似したIC025 &gt; 0。本教材は初期BCPNNの公表近似式を使用します。</p></article>
+      <article class="card lesson" style="--method:var(--eb)"><h3>EBGM <span class="muted">経験ベイズ幾何平均</span></h3><p><strong>薬剤・有害事象全体の報告傾向を利用し、観測／期待比を安定させる方法。</strong> Gamma-Poisson Shrinker（GPS）により、事後分布の幾何平均を求めます。</p><div class="formula">EBGM = exp(E[log λ | 観測件数, 期待件数])</div><p>λはモデル上の相対報告比です。情報が少ない組み合わせでは参照データから推定した事前分布が強く反映され、報告が増えると観測データの影響が強くなります。</p><p class="muted">判定例　EB05 ≥ 2。EB05は事後分布の5パーセンタイルです。</p></article>
+    </div>
+    <div class="callout"><strong>比較のポイント</strong>　同じ報告割合でも、報告数が増えると区間が狭くなる傾向があります。PRR・RORは割合やオッズを直接計算し、BCPNN・EBGMは事前情報を取り入れます。比較する背景やデータの偏りによっても結果が変わります。</div>
+  </section>
+  <section aria-labelledby="methods-title"><h2 id="methods-title">計算方法・出典</h2>
+    <details class="details"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
+    <details class="details"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフの倍率は 2<sup>IC</sup>、区間も同様に変換しています。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
+    <details class="details"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
+    <details class="details"><summary>出典・解釈の注意事項</summary><ul>
+      <li>Evans SJ et al. (2001). <a href="https://pubmed.ncbi.nlm.nih.gov/11828828/" target="_blank" rel="noopener">Use of proportional reporting ratios for signal generation</a></li>
+      <li>van Puijenbroek EP et al. (2002). <a href="https://pubmed.ncbi.nlm.nih.gov/11998548/" target="_blank" rel="noopener">A comparison of measures of disproportionality</a></li>
+      <li>Bate A et al. (1998). <a href="https://pubmed.ncbi.nlm.nih.gov/9696956/" target="_blank" rel="noopener">A Bayesian neural network method for adverse drug reaction signal generation</a></li>
+      <li>Uppsala Monitoring Centre. <a href="https://who-umc.org/media/164041/measures-of-disproportionate-reporting_2016.pdf" target="_blank" rel="noopener">The UMC Measures of Disproportionate Reporting</a></li>
+      <li>Canida T, Ihrie J (2017). <a href="https://journal.r-project.org/articles/RJ-2017-063/" target="_blank" rel="noopener">openEBGM: An R Implementation of the Gamma-Poisson Shrinker Data Mining Model</a></li>
+      <li>FDA. <a href="https://www.fda.gov/science-research/data-mining/data-mining-fda-white-paper" target="_blank" rel="noopener">Data Mining at FDA — White Paper</a></li>
+    </ul><p>統計的判定の目安や区間の水準は研究・機関により異なります。自発報告データでは報告の偏り、重複、併用薬、原疾患などの影響があり、報告数やシグナル値だけから発症率、因果関係、薬剤間の安全性の優劣を推定することはできません。</p></details>
+    <p class="footer">学習用の仮想データ・計算例。入力データはブラウザ内でのみ処理し、外部に送信しません。</p>
+  </section>
+</main>
+<script>
+"use strict";
+const METHODS=[
+  {id:"prr",name:"PRR",title:"比例報告比",color:"#355f91",rule:"a ≥ 3、PRR ≥ 2、χ² ≥ 4"},
+  {id:"ror",name:"ROR",title:"報告オッズ比",color:"#745397",rule:"95%信頼区間の下限 > 1"},
+  {id:"ic",name:"BCPNN",title:"情報成分 IC",color:"#178177",rule:"近似IC025 > 0"},
+  {id:"ebgm",name:"EBGM",title:"経験ベイズ幾何平均",color:"#b36b32",rule:"EB05 ≥ 2"}
+];
+const SCENARIOS=[
+  {name:"少数報告",cells:[1,19,10,990],note:"対象薬で1件、その他の薬剤で10件。対象薬の報告割合は5%、背景は1%です。少数報告の影響に注目してください。"},
+  {name:"多数報告",cells:[20,380,200,19800],note:"少数報告の例の全セルを20倍しました。報告割合は同じで、データ量だけが増えています。"},
+  {name:"まれな有害事象",cells:[3,997,2,9998],note:"対象事象が非常に少ない例です。比が大きくても推定の不確実性に注意してください。"},
+  {name:"背景頻度が高い",cells:[40,60,300,700],note:"対象薬で40%、その他の薬剤で30%。PRRとRORで比較している量の違いが見えます。"},
+  {name:"ゼロ件を含む",cells:[3,97,0,1000],note:"その他の薬剤で対象事象が0件の例です。直接計算とベイズ推定、0.5補正の影響を確認できます。"},
+  {name:"同じ報告割合",cells:[5,95,50,950],note:"両グループの報告割合が5%の例です。基準1に近い値と区間の幅を確認できます。"}
+];
+const FACTORS=[1,2,3,5,10,20,50,100,200];
+const byId=id=>document.getElementById(id);
+const countFormat=new Intl.NumberFormat("ja-JP");
+const LN2=Math.log(2), Z95=1.959963984540054;
+function format(v,digits=2){
+  if(v==null||Number.isNaN(v))return "—";
+  if(v===Infinity)return "∞";
+  if(v===-Infinity)return "−∞";
+  if(v===0)return "0";
+  if(Math.abs(v)>=10000||Math.abs(v)<.01)return v.toExponential(2);
+  return v.toFixed(digits);
+}
+function proportion(v){return Number.isFinite(v)?format(v*100)+"%":"—"}
+function ratio(a,b){return b===0?(a===0?NaN:Infinity):a/b}
+function counts(cells){
+  const [a,b,c,d]=cells, x=a+b,y=a+c,other=c+d,absent=b+d,n=x+other;
+  return {a,b,c,d,x,y,other,absent,n,target:x?a/x:NaN,background:other?c/other:NaN,
+    expected:n?x*y/n:NaN,valid:x>0&&other>0&&y>0&&absent>0};
+}
+function logInterval(v,variance){
+  if(!(v>0)||!Number.isFinite(v)||!(variance>=0)||!Number.isFinite(variance))return [NaN,NaN];
+  const half=Z95*Math.sqrt(variance);
+  return [Math.exp(Math.log(v)-half),Math.exp(Math.log(v)+half)];
+}
+
+// Numerical functions for the gamma mixture model.
+const LANCZOS=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,
+  12.507343278686905,-.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+function logGamma(z){
+  if(z<.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-logGamma(1-z);
+  z--;
+  let x=.9999999999998099;
+  for(let i=0;i<LANCZOS.length;i++)x+=LANCZOS[i]/(z+i+1);
+  const t=z+7.5;
+  return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x);
+}
+function digamma(x){
+  let result=0;
+  while(x<8){result-=1/x;x++}
+  const t=1/(x*x);
+  return result+Math.log(x)-.5/x-t*(1/12-t*(1/120-t*(1/252-t/240)));
+}
+function logSum(a,b){
+  const m=Math.max(a,b);
+  return Number.isFinite(m)?m+Math.log(Math.exp(a-m)+Math.exp(b-m)):m;
+}
+function normalCDF(x){
+  const t=1/(1+.2316419*Math.abs(x));
+  const density=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+  const tail=density*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return x>=0?1-tail:tail;
+}
+function gammaCDF(shape,x){
+  if(x<=0)return 0;
+  if(!Number.isFinite(x))return 1;
+  if(shape>10000){
+    const z=(Math.cbrt(x/shape)-(1-1/(9*shape)))/Math.sqrt(1/(9*shape));
+    return Math.max(0,Math.min(1,normalCDF(z)));
+  }
+  const factor=Math.exp(shape*Math.log(x)-x-logGamma(shape));
+  if(x<shape+1){
+    let term=1/shape,sum=term;
+    for(let i=1;i<=1000;i++){
+      term*=x/(shape+i);sum+=term;
+      if(Math.abs(term)<Math.abs(sum)*1e-13)break;
+    }
+    return Math.max(0,Math.min(1,sum*factor));
+  }
+  const tiny=1e-300;
+  let b=x+1-shape,c=1/tiny,d=1/(Math.abs(b)<tiny?tiny:b),h=d;
+  for(let i=1;i<=1000;i++){
+    const an=-i*(i-shape);
+    b+=2;d=an*d+b;if(Math.abs(d)<tiny)d=tiny;
+    c=b+an/c;if(Math.abs(c)<tiny)c=tiny;
+    d=1/d;const delta=d*c;h*=delta;
+    if(Math.abs(delta-1)<1e-13)break;
+  }
+  return Math.max(0,Math.min(1,1-factor*h));
+}
+function mixtureQuantile(q,a1,b1,a2,b2,w){
+  const cdf=v=>w*gammaCDF(a1,b1*v)+(1-w)*gammaCDF(a2,b2*v);
+  let lo=0,hi=Math.max(a1/b1,a2/b2,1e-6)*2;
+  while(cdf(hi)<q&&hi<1e15)hi*=2;
+  for(let i=0;i<80;i++){
+    const mid=(lo+hi)/2;
+    if(cdf(mid)<q)lo=mid;else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+// Fixed, simulated 24-by-32 reference table with varied event and drug totals.
+function randomGenerator(seed){
+  return ()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return (seed+.5)/4294967296;
+  };
+}
+function normalSample(random){return Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random())}
+function gammaSample(shape,rate,random){
+  if(shape<1)return gammaSample(shape+1,rate,random)*Math.pow(random(),1/shape);
+  const d=shape-1/3,c=1/Math.sqrt(9*d);
+  while(true){
+    const z=normalSample(random),t=1+c*z;
+    if(t<=0)continue;
+    const v=t*t*t,u=random();
+    if(u<1-.0331*z*z*z*z||Math.log(u)<.5*z*z+d*(1-v+Math.log(v)))return d*v/rate;
+  }
+}
+function poissonSample(lambda,random){
+  const chunks=Math.max(1,Math.ceil(lambda/20)),limit=Math.exp(-lambda/chunks);
+  let total=0;
+  for(let j=0;j<chunks;j++){
+    let product=1,k=0;
+    do{k++;product*=random()}while(product>limit);
+    total+=k-1;
+  }
+  return total;
+}
+function referenceData(){
+  const random=randomGenerator(38107021),rows=24,cols=32;
+  const matrix=Array.from({length:rows},(_,i)=>Array.from({length:cols},(_,j)=>{
+    const row=.25+5*((i+1)/rows)**2,col=.2+5*((cols-j)/cols)**2;
+    const relative=random()<.85?gammaSample(5,5/.75,random):gammaSample(2.5,1,random);
+    return poissonSample(row*col*relative,random);
+  }));
+  const rowSums=matrix.map(row=>row.reduce((s,n)=>s+n,0));
+  const colSums=Array.from({length:cols},(_,j)=>matrix.reduce((s,row)=>s+row[j],0));
+  const total=rowSums.reduce((s,n)=>s+n,0),cells=[];
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const e=rowSums[i]*colSums[j]/total;
+    if(e>0)cells.push({n:matrix[i][j],e});
+  }
+  return {cells,total,zeros:cells.filter(cell=>cell.n===0).length};
+}
+function unpack(t){
+  return {a1:Math.exp(t[0]),b1:Math.exp(t[1]),a2:Math.exp(t[2]),b2:Math.exp(t[3]),w:1/(1+Math.exp(-t[4]))};
+}
+// The omitted -logGamma(n+1) is constant across parameters and mixture components.
+function logMarginal(n,e,a,b){
+  return logGamma(n+a)-logGamma(a)+a*Math.log(b/(b+e))+n*Math.log(e/(b+e));
+}
+function objective(reference,t){
+  const {a1,b1,a2,b2,w}=unpack(t);
+  if(![a1,b1,a2,b2,w].every(Number.isFinite)||a1<.08||a2<.08||a1>100||a2>100||
+      b1<.03||b2<.03||b1>150||b2>150||w<.015||w>.985)return 1e100;
+  const first=Math.log(w),second=Math.log1p(-w);
+  let sum=0;
+  for(const {n,e} of reference.cells){
+    sum-=logSum(first+logMarginal(n,e,a1,b1),second+logMarginal(n,e,a2,b2));
+  }
+  return sum;
+}
+function nelderMead(fn,start,maxIterations=450){
+  const d=start.length;
+  let simplex=[start,...start.map((_,i)=>start.map((v,j)=>v+(j===i ? .35 : 0)))].map(x=>({x,f:fn(x)}));
+  for(let iter=0;iter<maxIterations;iter++){
+    simplex.sort((a,b)=>a.f-b.f);
+    const best=simplex[0],worst=simplex[d],second=simplex[d-1];
+    if(Math.abs(worst.f-best.f)<1e-8&&simplex.every(p=>p.x.every((v,i)=>Math.abs(v-best.x[i])<1e-4)))break;
+    const center=start.map((_,i)=>simplex.slice(0,d).reduce((s,p)=>s+p.x[i],0)/d);
+    const evaluate=x=>({x,f:fn(x)});
+    const reflected=evaluate(center.map((v,i)=>2*v-worst.x[i]));
+    if(reflected.f<best.f){
+      const expanded=evaluate(center.map((v,i)=>v+2*(reflected.x[i]-v)));
+      simplex[d]=expanded.f<reflected.f?expanded:reflected;
+    }else if(reflected.f<second.f)simplex[d]=reflected;
+    else{
+      const point=reflected.f<worst.f?reflected:worst;
+      const contracted=evaluate(center.map((v,i)=>v+.5*(point.x[i]-v)));
+      if(contracted.f<point.f)simplex[d]=contracted;
+      else simplex=[best,...simplex.slice(1).map(p=>evaluate(best.x.map((v,i)=>v+.5*(p.x[i]-v))))];
+    }
+  }
+  return simplex.sort((a,b)=>a.f-b.f)[0];
+}
+function fitPrior(reference){
+  const starts=[[5,6,2,1,.8],[.7,.8,4,2,.75],[8,9,1.5,.6,.9],[2,2,10,8,.6]];
+  const fits=starts.map(s=>nelderMead(t=>objective(reference,t),
+    [...s.slice(0,4).map(Math.log),Math.log(s[4]/(1-s[4]))]));
+  const fitted=unpack(fits.sort((a,b)=>a.f-b.f)[0].x);
+  if(fitted.a1/fitted.b1>fitted.a2/fitted.b2)
+    return {a1:fitted.a2,b1:fitted.b2,a2:fitted.a1,b2:fitted.b1,w:1-fitted.w};
+  return fitted;
+}
+function empiricalBayes(n,e,prior){
+  const {a1,b1,a2,b2,w}=prior;
+  const l1=Math.log(w)+logMarginal(n,e,a1,b1),l2=Math.log1p(-w)+logMarginal(n,e,a2,b2);
+  const q=Math.min(1,Math.max(0,Math.exp(l1-logSum(l1,l2))));
+  const s1=a1+n,r1=b1+e,s2=a2+n,r2=b2+e;
+  const value=Math.exp(q*(digamma(s1)-Math.log(r1))+(1-q)*(digamma(s2)-Math.log(r2)));
+  return {value,lower:mixtureQuantile(.05,s1,r1,s2,r2,q),upper:mixtureQuantile(.95,s1,r1,s2,r2,q)};
+}
+function bcpnn(data){
+  const {a,x,y,n}=data,gamma=(n+2)**2/((x+1)*(y+1));
+  const value=Math.log2((a+1)*gamma/(n+gamma));
+  const variance=((n-a+gamma-1)/((a+1)*(n+gamma+1))
+    +(n-x+1)/((x+1)*(n+3))+(n-y+1)/((y+1)*(n+3)))/(LN2*LN2);
+  const half=2*Math.sqrt(variance);
+  return {value,lower:value-half,upper:value+half};
+}
+function invalidResult(){return {value:NaN,lower:NaN,upper:NaN,plot:NaN,plotLow:NaN,plotHigh:NaN,flag:null}}
+function calculate(cells,correct,prior){
+  const raw=counts(cells);
+  if(!raw.valid)return {raw,corrected:false,chi2:NaN,measures:METHODS.map(invalidResult)};
+  const corrected=correct&&cells.some(v=>v===0);
+  const {a,b,c,d,x,other}=counts(corrected?cells.map(v=>v+.5):cells);
+  const prr=ratio(a/x,c/other),ror=ratio(a*d,b*c);
+  const [pl,pu]=logInterval(prr,a>0&&c>0?Math.max(0,1/a-1/x+1/c-1/other):NaN);
+  const [rl,ru]=logInterval(ror,a>0&&b>0&&c>0&&d>0?1/a+1/b+1/c+1/d:NaN);
+  const ic=bcpnn(raw),eb=empiricalBayes(raw.a,raw.expected,prior);
+  const rawPRR=ratio(raw.target,raw.background);
+  const chi2=raw.n*(raw.a*raw.d-raw.b*raw.c)**2/(raw.x*raw.other*raw.y*raw.absent);
+  const result=(value,lower,upper,flag)=>({value,lower,upper,plot:value,plotLow:lower,plotHigh:upper,flag});
+  return {raw,corrected,chi2,measures:[
+    result(prr,pl,pu,Number.isFinite(rawPRR)?raw.a>=3&&rawPRR>=2&&chi2>=4:null),
+    result(ror,rl,ru,Number.isFinite(rl)?rl>1:null),
+    {...ic,plot:2**ic.value,plotLow:2**ic.lower,plotHigh:2**ic.upper,flag:ic.lower>0},
+    result(eb.value,eb.lower,eb.upper,eb.lower>=2)
+  ]};
+}
+const reference=referenceData();
+let prior,selectedScenario=0,current=null,trends=[],mode="estimate";
+const inputs=["a","b","c","d"].map(byId);
+function createUI(){
+  SCENARIOS.forEach((scenario,i)=>{
+    const button=document.createElement("button");
+    button.type="button";button.textContent=scenario.name;button.dataset.scenario=String(i);
+    button.setAttribute("aria-pressed",String(i===selectedScenario));
+    button.addEventListener("click",()=>setScenario(i));
+    byId("scenarios").append(button);
+  });
+  for(const m of METHODS){
+    const item=document.createElement("article");
+    item.className="card result";item.style.setProperty("--method",m.color);
+    item.innerHTML='<div class="result-header"><h3>'+m.name+'</h3><span class="name">'+m.title+'</span></div>'+
+      '<p class="value" id="'+m.id+'-value">—</p><div class="alternate" id="'+m.id+'-alt"></div>'+
+      '<div class="interval"><span class="muted" id="'+m.id+'-interval-label"></span><strong id="'+m.id+'-interval">—</strong></div>'+
+      '<span class="flag" id="'+m.id+'-flag">—</span><p class="rule">'+m.rule+'</p>';
+    byId("results").append(item);
+    const legend=document.createElement("span");legend.className="chart-label";legend.style.setProperty("--method",m.color);
+    legend.innerHTML="<i></i>"+m.name;byId("chart-legend").append(legend);
+    const value=document.createElement("div");value.style.setProperty("--method",m.color);
+    value.innerHTML="<span>"+m.name+'</span><strong id="trend-'+m.id+'">—</strong>';
+    byId("trend-results").append(value);
+  }
+  inputs.forEach(input=>input.addEventListener("input",()=>{selectedScenario=-1;updateSelection();update()}));
+  byId("correction").addEventListener("change",update);
+  byId("reset").addEventListener("click",()=>{
+    byId("correction").checked=false;byId("trend-scale").value="0";setMode("estimate");setScenario(0);
+  });
+  byId("trend-scale").addEventListener("input",updateTrendView);
+  byId("show-estimates").addEventListener("click",()=>setMode("estimate"));
+  byId("show-lower").addEventListener("click",()=>setMode("lower"));
+  const observer=new ResizeObserver(()=>{if(current){drawForest();drawTrend()}});
+  observer.observe(byId("forest"));observer.observe(byId("trend"));
+}
+function setMode(value){
+  mode=value;
+  byId("show-estimates").setAttribute("aria-pressed",String(mode==="estimate"));
+  byId("show-lower").setAttribute("aria-pressed",String(mode==="lower"));
+  updateTrendView();
+}
+function setScenario(index){
+  selectedScenario=index;
+  SCENARIOS[index].cells.forEach((value,i)=>inputs[i].value=String(value));
+  byId("trend-scale").value="0";updateSelection();update();
+}
+function updateSelection(){
+  document.querySelectorAll("[data-scenario]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(Number(button.dataset.scenario)===selectedScenario));
+  });
+  byId("scenario-help").textContent=selectedScenario>=0?SCENARIOS[selectedScenario].note:
+    "入力した4つの件数から、4手法の推定値を計算します。";
+}
+function readCells(){
+  const values=inputs.map(input=>input.value.trim()===""?NaN:Number(input.value));
+  return values.every(value=>Number.isInteger(value)&&value>=0&&value<=1000000)?values:null;
+}
+function update(){
+  const cells=readCells();
+  byId("input-error").textContent=cells?"":"各セルは0〜1,000,000の整数を入力してください。";
+  if(!cells){current=null;trends=[];clearDisplay();return}
+  current=calculate(cells,byId("correction").checked,prior);
+  const r=current.raw;
+  const totals={row1:r.x,row2:r.other,col1:r.y,col2:r.absent,total:r.n};
+  for(const [id,value] of Object.entries(totals))byId(id).textContent=countFormat.format(value);
+  byId("target-rate").textContent=proportion(r.target);
+  byId("other-rate").textContent=proportion(r.background);
+  byId("observed").textContent=countFormat.format(r.a);
+  byId("expected").textContent=format(r.expected);
+  if(!r.valid)byId("data-insight").textContent="比較には各薬剤群と、有害事象あり・なしの周辺合計がどちらも正であることが必要です。";
+  else byId("data-insight").textContent="観測／期待比（調整前）は "+format(r.a/r.expected)+
+    "。Pearson χ² = "+format(current.chi2)+"。"+(current.corrected?" PRR・RORには0.5補正を適用中です。":"");
+  renderResults(current);
+  trends=FACTORS.map(factor=>calculate(cells.map(n=>n*factor),byId("correction").checked,prior));
+  drawForest();updateTrendView();
+}
+function clearDisplay(){
+  ["row1","row2","col1","col2","total","target-rate","other-rate","observed","expected"].forEach(id=>byId(id).textContent="—");
+  byId("data-insight").textContent="有効な件数を入力すると、グラフと計算結果が更新されます。";
+  renderResults({measures:METHODS.map(invalidResult),corrected:false});
+  ["forest","trend"].forEach(id=>{
+    const {ctx}=setupCanvas(byId(id));ctx.fillStyle="#526778";ctx.fillText("有効な件数を入力してください",12,30);
+  });
+  byId("trend-count").textContent="—";
+  METHODS.forEach(m=>byId("trend-"+m.id).textContent="—");
+}
+function renderResults(data){
+  data.measures.forEach((result,i)=>{
+    const m=METHODS[i];
+    byId(m.id+"-value").textContent=format(result.value);
+    byId(m.id+"-alt").textContent=i===2?"倍率換算 2^IC = "+format(result.plot):i<2?
+      (data.corrected?"0.5補正を適用":"補正なし"):"事後分布の幾何平均";
+    byId(m.id+"-interval-label").textContent=i===2?"IC025 〜 IC975（近似）":i===3?"EB05 〜 EB95（90%信用区間）":"95%信頼区間";
+    byId(m.id+"-interval").textContent=Number.isFinite(result.lower)&&Number.isFinite(result.upper)?
+      format(result.lower)+" 〜 "+format(result.upper):"—";
+    const flag=byId(m.id+"-flag");
+    flag.textContent=result.flag==null?"判定例：算出不可":result.flag?"判定例：基準を満たす":"判定例：基準未満";
+    flag.className="flag "+(result.flag==null?"unavailable":result.flag?"yes":"");
+  });
+}
+function updateTrendView(){
+  if(!current||!trends.length)return;
+  const index=Number(byId("trend-scale").value),factor=FACTORS[index],data=trends[index],r=data.raw;
+  byId("trend-multiplier").textContent=factor+"倍";
+  byId("trend-count").textContent="観測件数 a = "+countFormat.format(r.a)+"件　期待件数 = "+format(r.expected)+"件　全報告数 = "+countFormat.format(r.n)+"件";
+  data.measures.forEach((result,i)=>byId("trend-"+METHODS[i].id).textContent=format(mode==="lower"?result.plotLow:result.plot));
+  drawTrend();
+}
+function setupCanvas(canvas){
+  const {width,height}=canvas.getBoundingClientRect(),scale=Math.max(1,window.devicePixelRatio||1);
+  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,width,height);
+  ctx.font='12px "Yu Gothic UI", Meiryo, sans-serif';ctx.textBaseline="middle";
+  return {ctx,width,height};
+}
+function domain(values){
+  const valid=values.filter(v=>v>0&&Number.isFinite(v)).map(Math.log2);
+  let lo=Math.min(-1,...valid),hi=Math.max(1,...valid);
+  lo=Math.floor(lo*2)/2;hi=Math.ceil(hi*2)/2;
+  if(hi-lo<2){lo-=.5;hi+=.5}
+  return [lo,hi];
+}
+function ticks(lo,hi){
+  const step=Math.max(.5,Math.ceil((hi-lo)/6*2)/2),result=[];
+  for(let t=Math.ceil(lo/step)*step;t<=hi+.001;t+=step)result.push(t);
+  if(lo<=0&&hi>=0&&!result.some(t=>Math.abs(t)<.001))result.push(0);
+  return result.sort((a,b)=>a-b);
+}
+function dot(ctx,x,y,color,r=5){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke();
+}
+function drawForest(){
+  if(!current)return;
+  const {ctx,width,height}=setupCanvas(byId("forest")),measures=current.measures;
+  const [lo,hi]=domain(measures.flatMap(m=>[m.plot,m.plotLow,m.plotHigh]));
+  const left=76,right=18,top=18,bottom=35,pw=Math.max(1,width-left-right);
+  const x=v=>left+(Math.log2(v)-lo)/(hi-lo)*pw;
+  const rowY=i=>top+18+i*(height-top-bottom-32)/3;
+  ctx.textAlign="center";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
+  for(const t of ticks(lo,hi)){
+    const px=left+(t-lo)/(hi-lo)*pw;
+    ctx.strokeStyle=t===0?"#7a929d":"#e3eaee";ctx.lineWidth=t===0?1.5:1;ctx.setLineDash(t===0?[4,4]:[]);
+    ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,height-bottom);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle="#536c79";ctx.fillText(format(2**t).replace(/\.00$/,""),px,height-bottom+13);
+  }
+  ctx.font='13px "Yu Gothic UI", Meiryo, sans-serif';
+  measures.forEach((m,i)=>{
+    const y=rowY(i),method=METHODS[i];
+    ctx.textAlign="left";ctx.fillStyle=method.color;ctx.fillText(method.name,4,y);
+    if(m.plotLow>0&&m.plotHigh>0&&Number.isFinite(m.plotLow)&&Number.isFinite(m.plotHigh)){
+      const a=x(m.plotLow),b=x(m.plotHigh);
+      ctx.strokeStyle=method.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y);ctx.lineTo(b,y);
+      ctx.moveTo(a,y-5);ctx.lineTo(a,y+5);ctx.moveTo(b,y-5);ctx.lineTo(b,y+5);ctx.stroke();
+    }
+    if(m.plot>0&&Number.isFinite(m.plot))dot(ctx,x(m.plot),y,method.color,6);
+    else{
+      ctx.fillStyle="#6a7983";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
+      ctx.fillText(m.plot===Infinity?"∞（対数軸外）":m.plot===0?"0（対数軸外）":"算出不可",left+5,y);
+      ctx.font='13px "Yu Gothic UI", Meiryo, sans-serif';
+    }
+  });
+  ctx.textAlign="center";ctx.fillStyle="#526778";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
+  ctx.fillText("報告の相対的な倍率（対数目盛）",left+pw/2,height-5);
+  byId("forest").setAttribute("aria-label",METHODS.map((m,i)=>m.name+" "+format(measures[i].plot)+
+    "、区間 "+format(measures[i].plotLow)+"〜"+format(measures[i].plotHigh)).join("。"));
+}
+function drawTrend(){
+  if(!current||!trends.length)return;
+  const {ctx,width,height}=setupCanvas(byId("trend")),field=mode==="lower"?"plotLow":"plot";
+  const values=trends.flatMap(t=>t.measures.map(m=>m[field]));
+  const [lo,hi]=domain(values),left=55,right=20,top=14,bottom=38;
+  const pw=Math.max(1,width-left-right),ph=height-top-bottom;
+  const x=f=>left+Math.log(f)/Math.log(FACTORS.at(-1))*pw;
+  const y=v=>top+(hi-Math.log2(v))/(hi-lo)*ph;
+  ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';ctx.textAlign="right";
+  for(const t of ticks(lo,hi)){
+    const py=top+(hi-t)/(hi-lo)*ph;
+    ctx.strokeStyle=t===0?"#7a929d":"#e3eaee";ctx.lineWidth=t===0?1.5:1;ctx.setLineDash(t===0?[4,4]:[]);
+    ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(width-right,py);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle="#536c79";ctx.fillText(format(2**t).replace(/\.00$/,""),left-7,py);
+  }
+  ctx.textAlign="center";ctx.fillStyle="#536c79";
+  const showFactors=width<450?[1,5,20,100,200]:FACTORS;
+  for(const f of showFactors)ctx.fillText(f+"×",x(f),height-bottom+13);
+  ctx.fillText("元の表に対する報告件数の倍率（対数目盛）",left+pw/2,height-6);
+  const selected=Number(byId("trend-scale").value),px=x(FACTORS[selected]);
+  ctx.strokeStyle="#a9c3c1";ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,height-bottom);ctx.stroke();ctx.setLineDash([]);
+  METHODS.forEach((method,i)=>{
+    ctx.strokeStyle=method.color;ctx.lineWidth=2.3;ctx.beginPath();let connected=false;
+    for(const [j,trend] of trends.entries()){
+      const value=trend.measures[i][field];
+      if(!(value>0)||!Number.isFinite(value)){connected=false;continue}
+      const xx=x(FACTORS[j]),yy=y(value);
+      if(connected)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
+      connected=true;
+    }
+    ctx.stroke();
+    for(const [j,trend] of trends.entries()){
+      const value=trend.measures[i][field];
+      if(value>0&&Number.isFinite(value))dot(ctx,x(FACTORS[j]),y(value),method.color,j===selected?5:2.8);
+    }
+  });
+  byId("trend").setAttribute("aria-label",METHODS.map((m,i)=>m.name+" "+format(trends[0].measures[i][field])+
+    "から"+format(trends.at(-1).measures[i][field])).join("。"));
+}
+function renderPrior(){
+  byId("reference-summary").textContent="参照表の有効セル数 "+countFormat.format(reference.cells.length)+
+    "、ゼロセル "+countFormat.format(reference.zeros)+"、総件数 "+countFormat.format(reference.total)+"。";
+  [[prior.a1,prior.b1,prior.w],[prior.a2,prior.b2,1-prior.w]].forEach(([a,b,w],i)=>{
+    const row=document.createElement("tr");
+    ["成分 "+(i+1),format(a,3),format(b,3),proportion(w),format(a/b,3)].forEach(value=>{
+      const cell=document.createElement("td");cell.textContent=value;row.appendChild(cell);
+    });
+    byId("prior-values").appendChild(row);
+  });
+}
+createUI();
+prior=fitPrior(reference);
+renderPrior();
+setScenario(0);
+</script>
+</body>
+</html>
