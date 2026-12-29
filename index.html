@@ -81,6 +81,8 @@ input[type=checkbox]{accent-color:var(--accent)}
 .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chart-card{min-width:0}
 .chart-card .caption{font-size:12px;color:var(--muted);margin:7px 0 0}
+.chart-reading{font-size:13px;line-height:1.65;color:var(--ink);border-top:1px solid var(--line);padding-top:9px;margin:10px 0 0}
+.chart-reading strong{color:var(--accent)}
 .chart-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .series-legend{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;font-size:13px;color:#345064}
 .series-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -156,6 +158,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   <section aria-labelledby="charts-title">
     <div class="section-head"><h2 id="charts-title">データを変えたときの4手法の変化</h2><p class="muted">倍率の対数目盛で表示</p></div>
     <p class="muted">PRR・ROR・EBGMは計算値のまま表示し、<strong>BCPNNだけICを 2<sup>IC</sup> に変換</strong>します（ICが0なら1倍、ICが1なら2倍）。上の計算結果のカードでは元のICを表示しています。</p>
+    <p class="muted"><strong>グラフの見方</strong>　手法ごとに指標の意味が異なるため、線の高さよりも、データを変えたときの値の変化に注目します。</p>
     <div class="chart-options">
       <div class="series-legend" id="series-legend" aria-label="グラフ凡例"></div>
       <span class="muted">破線は基準の1倍、ドットは現在の入力データを示します。</span>
@@ -166,12 +169,14 @@ input[type=checkbox]{accent-color:var(--accent)}
         <p class="muted">対象薬の報告総数とその他の薬剤の件数を固定し、対象薬の有害事象あり・なし（aとb）の内訳を変えます。</p>
         <canvas id="rate-chart" class="combined-chart" role="img" aria-label="対象薬の報告割合を変えたときの4手法の変化"></canvas>
         <p class="trend-count" id="rate-count"></p>
+        <p class="chart-reading"><strong>読み取り方</strong>　対象薬の報告割合を高くしたときの上昇の仕方を見比べます。報告割合が高いほど、PRRとRORの違いが目立つことがあります。</p>
       </article>
       <article class="card chart-card">
         <h3>報告件数を増やすとどう変わる？</h3>
         <p class="muted">4セルを同じ倍率で増やします。報告割合を固定し、報告数の影響を見ます。</p>
         <canvas id="trend-chart" class="combined-chart" role="img" aria-label="報告件数を増やしたときの4手法の変化"></canvas>
         <p class="trend-count" id="trend-count"></p>
+        <p class="chart-reading"><strong>読み取り方</strong>　報告割合が同じならPRR・RORは原則として同じ値です。BCPNN・EBGMでは対象の組み合わせの報告件数が少ないときにベイズ推定による調整が強く働き、報告件数が増えるにつれて実際のデータの影響が大きくなります。</p>
       </article>
     </div>
     <p class="muted">縦軸は対数目盛で、同じ間隔が同じ倍率の変化を表します。PRR・RORはその他の薬剤との比較、BCPNN・EBGMは全体の報告から見込まれる値を使った推定です。0・無限大・算出できない値は対数目盛に表示できないため、線を途切れさせています。</p>
