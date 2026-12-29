@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>薬剤シグナル検出の4手法比較</title>
+<title>薬剤シグナル検出の4指標比較</title>
 <style>
 :root{color-scheme:light;--ink:#173143;--muted:#526778;--paper:#f2f6f7;--line:#d9e3e7;--accent:#146e69;--prr:#355f91;--ror:#745397;--ic:#178177;--eb:#b36b32}
 *{box-sizing:border-box}
@@ -13,19 +13,20 @@ button,input{font:inherit}
 button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #319b91;outline-offset:3px}
 a{color:var(--accent);text-underline-offset:3px}
 .wrap{width:min(100%,1400px);margin:auto;padding-inline:30px}
-header{background:#173647;color:white;padding:25px 0;border-bottom:4px solid #74bbb0}
-header .subtitle{margin:0 0 4px;color:#c5e1dd;font-size:13px;letter-spacing:.05em}
-h1{font-size:clamp(25px,3.2vw,40px);line-height:1.23;margin:0 0 8px}
+header{background:#173647;color:white;padding:12px 0;border-bottom:4px solid #74bbb0}
+header .subtitle{margin:0 0 2px;color:#c5e1dd;font-size:13px;letter-spacing:.05em}
+h1{font-size:clamp(25px,3.2vw,40px);line-height:1.23;margin:0 0 4px}
 header p{margin:0;color:#eff7f8}
 main{padding-block:20px 48px}
 section{margin-bottom:20px}
 .card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 22px;box-shadow:0 2px 10px #18374705;min-width:0}
+.card.content-sections{padding:0;margin-bottom:20px}
+.content-sections>section{margin:0;padding:18px 22px;min-width:0}
+.content-sections>section+section{border-top:1px solid var(--line)}
 h2{font-size:22px;line-height:1.3;margin:0 0 8px}
 h3{font-size:17px;line-height:1.35;margin:0 0 7px}
 p{margin:7px 0}
 .muted{color:var(--muted);font-size:13px}
-.intro{padding:12px 16px;border-left:4px solid var(--accent);background:#e8f2f0;border-radius:8px}
-.intro p{margin:4px 0 0}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px}
 .section-head h2,.section-head p{margin:0}
 .scenarios{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
@@ -83,13 +84,9 @@ input[type=checkbox]{accent-color:var(--accent)}
 .chart-card .caption{font-size:12px;color:var(--muted);margin:7px 0 0}
 .chart-reading{font-size:13px;line-height:1.65;color:var(--ink);border-top:1px solid var(--line);padding-top:9px;margin:10px 0 0}
 .chart-reading strong{color:var(--accent)}
-.chart-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.series-legend{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;font-size:13px;color:#345064}
-.series-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.series-legend i{display:inline-block;width:16px;height:3px;background:var(--method);border-radius:3px}
-.combined-chart{display:block;width:100%;height:285px;margin:12px 0 4px}
+.combined-chart{display:block;width:100%;height:310px;margin:12px 0 4px}
 .trend-count{font-size:12px;color:var(--muted);margin:3px 0 0}
-@media(max-width:600px){.combined-chart{height:250px}}
+@media(max-width:600px){.combined-chart{height:290px}}
 .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
 .lesson{border-top:3px solid var(--method);display:flex;flex-direction:column}
 .lesson h3{color:var(--method)}
@@ -101,129 +98,172 @@ input[type=checkbox]{accent-color:var(--accent)}
 .details summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .details p,.details li{font-size:13px}
 .details ul{margin:7px 0;padding-left:22px}
+.bayes-flow{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:10px 12px;background:#edf5f3;border:1px solid #c8dfda;border-radius:8px;margin:12px 0;color:#175d55;font-weight:700;font-size:14px}
+.bayes-flow span{background:white;border:1px solid #c8dfda;border-radius:5px;padding:4px 10px}
+.bayes-legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:13px;color:var(--muted)}
+.bayes-legend span{display:inline-flex;align-items:center;gap:6px}
+.bayes-legend i{display:inline-block;width:23px;border-top:3px solid var(--curve)}
+.bayes-legend .dashed{border-top-style:dashed}
+.bayes-legend .dotted{border-top-style:dotted}
+.bayes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bayes-panel{border:1px solid var(--line);border-radius:8px;padding:13px 15px;min-width:0;background:#fff}
+.bayes-panel h3{font-size:16px;margin:0 0 5px}
+.bayes-panel canvas{display:block;width:100%;height:245px;margin:8px 0}
+.bayes-panel .bayes-summary{--summary-lines:2;margin:7px 0;padding:8px 10px;background:#f3f7f7;border:1px solid var(--line);border-radius:6px;font-size:13px;overflow-wrap:anywhere;min-height:calc(var(--summary-lines) * 1.65em + 18px)}
+@media(max-width:650px),(min-width:901px) and (max-width:1200px){.bayes-panel .bayes-summary{--summary-lines:3}}
+@media(max-width:350px){.bayes-panel .bayes-summary{--summary-lines:4}}
+@media(max-width:550px),(min-width:901px) and (max-width:1100px){.beta-ic-definition{display:none}}
+@media(max-width:900px){.bayes-grid{grid-template-columns:1fr}.bayes-flow{gap:6px;font-size:12px}.bayes-flow span{padding:4px 7px}}
 .reference-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
 .reference-table th,.reference-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right}
 .reference-table th:first-child,.reference-table td:first-child{text-align:left}
 .reference-table thead th{background:#edf3f4}
 .footer{color:var(--muted);font-size:12px}
 @media(max-width:1050px){.input-grid,.chart-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.wrap{padding-inline:14px}.card{padding:15px}header{padding-block:20px}.lesson-grid{grid-template-columns:1fr;grid-auto-rows:auto}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.scenarios button{font-size:12px;padding:6px 9px}}
-@media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios{display:none}}
+@media(max-width:650px){.wrap{padding-inline:14px}.card,.content-sections>section{padding:15px}header{padding-block:7px}.lesson-grid{grid-template-columns:1fr;grid-auto-rows:auto}.result{padding:12px}.result .value{font-size:27px}.contingency th,.contingency td{padding:6px 4px;font-size:12px}.cell-label{gap:3px}.cell-input{font-size:13px;padding:7px 2px}.metric strong{font-size:20px}.scenarios button{font-size:12px;padding:6px 9px}}
+@media(max-width:650px){.result .flag{padding-inline:2px}}
+@media(max-width:350px){.result-grid{grid-template-columns:1fr}}
+@media print{body{background:white}.wrap{width:100%;padding:0}.card{box-shadow:none;break-inside:avoid}.card.content-sections{break-inside:auto}.content-sections>section{break-inside:avoid}header{color:var(--ink);background:white;border-bottom:2px solid var(--accent)}header p,header .subtitle{color:var(--ink)}.controls,.scenarios{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <p class="subtitle">医薬品安全性情報の学習用シミュレーター</p>
-  <h1>薬剤シグナル検出の4手法比較</h1>
+  <h1>薬剤シグナル検出の4指標比較</h1>
   <p>PRR・ROR・BCPNN・EBGMで同じ報告データを分析し、報告数や有害事象の頻度によって推定値と不確実性がどう変化するかを確認できます。</p>
 </div></header>
 <main class="wrap">
-  <section class="intro" aria-label="シグナル検出とは">
-    <strong>シグナル検出とは？</strong>
-    <p>例えば、ある薬の報告に特定の症状がよく登場するとします。その組み合わせが他の薬と比べて目立つかを調べるのがシグナル検出です。ここでは仮想データで4つの調べ方を学びます。報告割合や推定値は発症率や因果関係を表すものではありません。</p>
-  </section>
-  <section class="card" aria-labelledby="input-title">
-    <div class="section-head"><h2 id="input-title">報告データを入力</h2><p class="muted">シナリオを選ぶか、表の4つの件数を自由に変更</p></div>
-    <div class="scenarios" id="scenarios" aria-label="シナリオ"></div>
-    <div class="input-grid">
-      <div>
-        <table class="contingency" aria-label="薬剤と有害事象の2×2分割表">
-          <thead><tr><th scope="col">報告対象</th><th scope="col">対象の有害事象あり</th><th scope="col">対象の有害事象なし</th><th scope="col">合計</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">対象薬</th><td class="primary-cell"><div class="cell-label"><span class="cell-letter">a</span><input class="cell-input" id="a" aria-label="a 対象薬・対象の有害事象あり" type="number" min="0" max="1000000" step="1" value="1"></div></td><td><div class="cell-label"><span class="cell-letter">b</span><input class="cell-input" id="b" aria-label="b 対象薬・対象の有害事象なし" type="number" min="0" max="1000000" step="1" value="19"></div></td><td class="sum" id="row1"></td></tr>
-            <tr><th scope="row">その他の薬剤</th><td><div class="cell-label"><span class="cell-letter">c</span><input class="cell-input" id="c" aria-label="c その他の薬剤・対象の有害事象あり" type="number" min="0" max="1000000" step="1" value="10"></div></td><td><div class="cell-label"><span class="cell-letter">d</span><input class="cell-input" id="d" aria-label="d その他の薬剤・対象の有害事象なし" type="number" min="0" max="1000000" step="1" value="990"></div></td><td class="sum" id="row2"></td></tr>
-            <tr><th scope="row">合計</th><td class="sum" id="col1"></td><td class="sum" id="col2"></td><td class="sum" id="total"></td></tr>
-          </tbody>
-        </table>
-        <div class="controls"><label><input id="correction" type="checkbox">ゼロセルがあればPRR・RORに0.5補正</label><button class="reset" id="reset" type="button">初期データに戻す</button></div>
-        <div class="error" id="input-error" role="status"></div>
-        <p class="muted">例として、対象薬の報告を「気になる症状がある報告」と「それ以外の報告」に分け、その他の薬剤の報告と比べます。期待件数は、薬剤と症状が無関係だと仮定したときに全体の報告頻度から見込まれる件数です。</p>
-      </div>
-      <div>
-        <div class="metric-grid">
-          <div class="metric accent"><span>対象薬の報告割合</span><strong id="target-rate">—</strong><small>a ÷ (a+b)</small></div>
-          <div class="metric"><span>その他の薬剤の報告割合</span><strong id="other-rate">—</strong><small>c ÷ (c+d)</small></div>
-          <div class="metric"><span>観測件数</span><strong id="observed">—</strong><small>入力した件数 a</small></div>
-          <div class="metric"><span>独立を仮定した期待件数</span><strong id="expected">—</strong><small>(a+b) × (a+c) ÷ 全報告数</small></div>
+  <div class="card content-sections">
+    <section aria-labelledby="input-title">
+      <div class="section-head"><h2 id="input-title">報告データを入力</h2><p class="muted">シナリオを選ぶか、表の4つの件数を自由に変更</p></div>
+      <div class="scenarios" id="scenarios" aria-label="シナリオ"></div>
+      <div class="input-grid">
+        <div>
+          <table class="contingency" aria-label="薬剤と有害事象の2×2分割表">
+            <thead><tr><th scope="col">報告対象</th><th scope="col">対象の有害事象あり</th><th scope="col">対象の有害事象なし</th><th scope="col">合計</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">対象薬</th><td class="primary-cell"><div class="cell-label"><span class="cell-letter">a</span><input class="cell-input" id="a" aria-label="a 対象薬・対象の有害事象あり" type="number" min="0" max="100000000" step="1" value="1"></div></td><td><div class="cell-label"><span class="cell-letter">b</span><input class="cell-input" id="b" aria-label="b 対象薬・対象の有害事象なし" type="number" min="0" max="100000000" step="1" value="19"></div></td><td class="sum" id="row1"></td></tr>
+              <tr><th scope="row">その他の薬剤</th><td><div class="cell-label"><span class="cell-letter">c</span><input class="cell-input" id="c" aria-label="c その他の薬剤・対象の有害事象あり" type="number" min="0" max="100000000" step="1" value="10"></div></td><td><div class="cell-label"><span class="cell-letter">d</span><input class="cell-input" id="d" aria-label="d その他の薬剤・対象の有害事象なし" type="number" min="0" max="100000000" step="1" value="990"></div></td><td class="sum" id="row2"></td></tr>
+              <tr><th scope="row">合計</th><td class="sum" id="col1"></td><td class="sum" id="col2"></td><td class="sum" id="total"></td></tr>
+            </tbody>
+          </table>
+          <div class="controls"><label><input id="correction" type="checkbox">ゼロセルがあればPRR・RORに0.5補正</label><button class="reset" id="reset" type="button">初期データに戻す</button></div>
+          <div class="error" id="input-error" role="status"></div>
+          <p class="muted">例として、対象薬の報告を「気になる症状がある報告」と「それ以外の報告」に分け、その他の薬剤の報告と比べます。期待件数は、薬剤と症状が無関係だと仮定したときに全体の報告頻度から見込まれる件数です。</p>
         </div>
-        <div class="interpret"><div class="interpret-content"><p id="scenario-help"></p><p id="data-insight" class="muted"></p></div><div class="interpret-reserve" id="interpret-reserve" aria-hidden="true"></div></div>
+        <div>
+          <div class="metric-grid">
+            <div class="metric accent"><span>対象薬の報告割合</span><strong id="target-rate">—</strong><small>a ÷ (a+b)</small></div>
+            <div class="metric"><span>その他の薬剤の報告割合</span><strong id="other-rate">—</strong><small>c ÷ (c+d)</small></div>
+            <div class="metric"><span>観測件数</span><strong id="observed">—</strong><small>入力した件数 a</small></div>
+            <div class="metric"><span>独立を仮定した期待件数</span><strong id="expected">—</strong><small>(a+b) × (a+c) ÷ 全報告数</small></div>
+          </div>
+          <div class="interpret"><div class="interpret-content"><p id="scenario-help"></p><p id="data-insight" class="muted"></p></div><div class="interpret-reserve" id="interpret-reserve" aria-hidden="true"></div></div>
+        </div>
       </div>
-    </div>
-  </section>
-  <section aria-labelledby="result-title">
-    <div class="section-head"><h2 id="result-title">4手法の計算結果</h2><p class="muted">判定例は学習用の統計的な目安です</p></div>
-    <div class="result-grid" id="results" aria-live="polite"></div>
-    <p class="muted">区間の幅が広いほど、推定値の不確かさが大きいことを示します。PRR・RORは95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間です。区間の統計的な意味や水準は手法によって異なります。</p>
-  </section>
-  <section aria-labelledby="charts-title">
-    <div class="section-head"><h2 id="charts-title">データを変えたときの4手法の変化</h2><p class="muted">倍率の対数目盛で表示</p></div>
-    <p class="muted">PRR・ROR・EBGMは計算値のまま表示し、<strong>BCPNNだけICを 2<sup>IC</sup> に変換</strong>します（ICが0なら1倍、ICが1なら2倍）。上の計算結果のカードでは元のICを表示しています。</p>
-    <p class="muted"><strong>グラフの見方</strong>　手法ごとに指標の意味が異なるため、線の高さよりも、データを変えたときの値の変化に注目します。</p>
-    <div class="chart-options">
-      <div class="series-legend" id="series-legend" aria-label="グラフ凡例"></div>
-      <span class="muted">破線は基準の1倍、ドットは現在の入力データを示します。</span>
-    </div>
-    <div class="chart-grid">
-      <article class="card chart-card">
-        <h3>対象薬の報告割合を変えるとどう変わる？</h3>
-        <p class="muted">対象薬の報告総数とその他の薬剤の件数を固定し、対象薬の有害事象あり・なし（aとb）の内訳を変えます。</p>
-        <canvas id="rate-chart" class="combined-chart" role="img" aria-label="対象薬の報告割合を変えたときの4手法の変化"></canvas>
-        <p class="trend-count" id="rate-count"></p>
-        <p class="chart-reading"><strong>読み取り方</strong>　対象薬の報告割合を高くしたときの上昇の仕方を見比べます。報告割合が高いほど、PRRとRORの違いが目立つことがあります。</p>
-      </article>
-      <article class="card chart-card">
-        <h3>報告件数を増やすとどう変わる？</h3>
-        <p class="muted">4セルを同じ倍率で増やします。報告割合を固定し、報告数の影響を見ます。</p>
-        <canvas id="trend-chart" class="combined-chart" role="img" aria-label="報告件数を増やしたときの4手法の変化"></canvas>
-        <p class="trend-count" id="trend-count"></p>
-        <p class="chart-reading"><strong>読み取り方</strong>　報告割合が同じならPRR・RORは原則として同じ値です。BCPNN・EBGMでは対象の組み合わせの報告件数が少ないときにベイズ推定による調整が強く働き、報告件数が増えるにつれて実際のデータの影響が大きくなります。</p>
-      </article>
-    </div>
-    <p class="muted">縦軸は対数目盛で、同じ間隔が同じ倍率の変化を表します。PRR・RORはその他の薬剤との比較、BCPNN・EBGMは全体の報告から見込まれる値を使った推定です。0・無限大・算出できない値は対数目盛に表示できないため、線を途切れさせています。</p>
-  </section>
-  <section aria-labelledby="lesson-title">
-    <div class="section-head"><h2 id="lesson-title">4手法は何を見ているのか</h2><p class="muted">はじめてシグナル検出を学ぶ方へ</p></div>
-    <div class="lesson-grid">
-      <article class="card lesson" style="--method:var(--prr)">
-        <h3>PRR <span class="muted">比例報告比</span></h3>
-        <p><strong>症状が報告された割合を比べます。</strong></p>
-        <div class="lesson-formula">PRR = [a ÷ (a+b)] ÷ [c ÷ (c+d)]</div>
-        <p>対象薬で5%、その他の薬剤で1%なら5倍です。報告が少ないと1件の追加で値が大きく変わります。</p>
-      </article>
-      <article class="card lesson" style="--method:var(--ror)">
-        <h3>ROR <span class="muted">報告オッズ比</span></h3>
-        <p><strong>症状がある報告とない報告の比を比べます。</strong></p>
-        <div class="lesson-formula">ROR = (a ÷ b) ÷ (c ÷ d)</div>
-        <p>5件対95件と1件対99件を比べると約5.2倍です。まれな症状ではPRRに近い値になります。</p>
-      </article>
-      <article class="card lesson" style="--method:var(--ic)">
-        <h3>BCPNN <span class="muted">ベイズ信頼伝播ニューラルネットワーク</span></h3>
-        <p><strong>薬剤と症状が一緒に報告される確率を、全体から見込まれる確率と比べます。</strong></p>
-        <div class="lesson-formula">BCPNN（IC） = log₂（調整後の同時報告確率 ÷ 独立時の期待確率）</div>
-        <p>報告が少ない場合は事前の想定も使い、確率を調整します。得られる指標をIC（情報成分）と呼びます。0が基準で、1は2倍、2は4倍に相当します。</p>
-      </article>
-      <article class="card lesson" style="--method:var(--eb)">
-        <h3>EBGM <span class="muted">経験ベイズ幾何平均</span></h3>
-        <p><strong>実際の報告数が、見込まれる件数の何倍かを推定します。</strong></p>
-        <div class="lesson-formula">EBGM = exp（事後分布における log λ の平均）</div>
-        <p>全体の報告傾向と今回のデータを組み合わせ、ありそうな倍率 λ の分布を作ります。その倍率の幾何平均がEBGMです。1が基準です。</p>
-      </article>
-    </div>
-  </section>
-  <section aria-labelledby="methods-title"><h2 id="methods-title">計算方法・出典</h2>
-    <details class="details" id="prr-ror-method"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
-    <details class="details" id="bcpnn-method"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフは 2<sup>IC</sup> に換算して表示します。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
-    <details class="details" id="ebgm-method"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
-    <details class="details"><summary>出典・解釈の注意事項</summary><ul>
-      <li>Evans SJ et al. (2001). <a href="https://pubmed.ncbi.nlm.nih.gov/11828828/" target="_blank" rel="noopener">Use of proportional reporting ratios for signal generation</a></li>
-      <li>van Puijenbroek EP et al. (2002). <a href="https://pubmed.ncbi.nlm.nih.gov/11998548/" target="_blank" rel="noopener">A comparison of measures of disproportionality</a></li>
-      <li>Bate A et al. (1998). <a href="https://pubmed.ncbi.nlm.nih.gov/9696956/" target="_blank" rel="noopener">A Bayesian neural network method for adverse drug reaction signal generation</a></li>
-      <li>Uppsala Monitoring Centre. <a href="https://who-umc.org/media/164041/measures-of-disproportionate-reporting_2016.pdf" target="_blank" rel="noopener">The UMC Measures of Disproportionate Reporting</a></li>
-      <li>Canida T, Ihrie J (2017). <a href="https://journal.r-project.org/articles/RJ-2017-063/" target="_blank" rel="noopener">openEBGM: An R Implementation of the Gamma-Poisson Shrinker Data Mining Model</a></li>
-      <li>FDA. <a href="https://www.fda.gov/science-research/data-mining/data-mining-fda-white-paper" target="_blank" rel="noopener">Data Mining at FDA — White Paper</a></li>
-    </ul><p>統計的判定の目安や区間の水準は研究・機関により異なります。自発報告データでは報告の偏り、重複、併用薬、原疾患などの影響があり、報告数やシグナル値だけから発症率、因果関係、薬剤間の安全性の優劣を推定することはできません。</p></details>
-    <p class="footer">学習用の仮想データ・計算例。入力データはブラウザ内でのみ処理し、外部に送信しません。</p>
-  </section>
+    </section>
+    <section aria-labelledby="result-title">
+      <div class="section-head"><h2 id="result-title">4指標の計算結果</h2><p class="muted">判定例は学習用の統計的な目安です</p></div>
+      <div class="result-grid" id="results" aria-live="polite"></div>
+      <p class="muted">区間の幅が広いほど、推定値の不確かさが大きいことを示します。PRR・RORは95%信頼区間、BCPNNはIC ± 2標準偏差の近似区間、EBGMは90%信用区間です。区間の統計的な意味や水準は指標によって異なります。</p>
+    </section>
+    <section aria-labelledby="charts-title">
+      <div class="section-head"><h2 id="charts-title">データを変えたときの4指標の変化</h2><p class="muted">倍率の対数目盛で表示</p></div>
+      <p class="muted">PRR・ROR・EBGMは計算値のまま表示し、<strong>BCPNNだけICを 2<sup>IC</sup> に変換</strong>します（ICが0なら1倍、ICが1なら2倍）。上の計算結果のカードでは元のICを表示しています。</p>
+      <p class="muted"><strong>グラフの見方</strong>　指標ごとに意味が異なるため、線の高さよりも、データを変えたときの値の変化に注目します。</p>
+      <div class="chart-grid">
+        <article class="card chart-card">
+          <h3>対象薬の報告割合を変えるとどう変わる？</h3>
+          <p class="muted">対象薬の報告総数とその他の薬剤の件数を固定し、対象薬の有害事象あり・なし（aとb）の内訳を変えます。</p>
+          <canvas id="rate-chart" class="combined-chart" role="img" aria-label="対象薬の報告割合を変えたときの4指標の変化"></canvas>
+          <p class="trend-count" id="rate-count"></p>
+          <p class="chart-reading"><strong>読み取り方</strong>　対象薬の報告割合を高くしたときの上昇の仕方を見比べます。報告割合が高いほど、PRRとRORの違いが目立つことがあります。</p>
+        </article>
+        <article class="card chart-card">
+          <h3>報告件数を増やすとどう変わる？</h3>
+          <p class="muted">4セルを同じ倍率で増やします。報告割合を固定し、報告数の影響を見ます。</p>
+          <canvas id="trend-chart" class="combined-chart" role="img" aria-label="報告件数を増やしたときの4指標の変化"></canvas>
+          <p class="trend-count" id="trend-count"></p>
+          <p class="chart-reading"><strong>読み取り方</strong>　報告割合が同じならPRR・RORは原則として同じ値です。BCPNN・EBGMでは対象の組み合わせの報告件数が少ないときにベイズ推定による調整が強く働き、報告件数が増えるにつれて実際のデータの影響が大きくなります。</p>
+        </article>
+      </div>
+      <p class="muted">縦軸は対数目盛で、同じ間隔が同じ倍率の変化を表します。PRR・RORはその他の薬剤との比較、BCPNN・EBGMは全体の報告から見込まれる値を使った推定です。0・無限大・算出できない値は対数目盛に表示できないため、線を途切れさせています。</p>
+    </section>
+    <section aria-labelledby="lesson-title">
+      <div class="section-head"><h2 id="lesson-title">4指標は何を見ているのか</h2><p class="muted">はじめてシグナル検出を学ぶ方へ</p></div>
+      <div class="lesson-grid">
+        <article class="card lesson" style="--method:var(--prr)">
+          <h3>PRR <span class="muted">比例報告比</span></h3>
+          <p><strong>症状が報告された割合を比べます。</strong></p>
+          <div class="lesson-formula">PRR = [a ÷ (a+b)] ÷ [c ÷ (c+d)]</div>
+          <p>対象薬で5%、その他の薬剤で1%なら5倍です。報告が少ないと1件の追加で値が大きく変わります。</p>
+        </article>
+        <article class="card lesson" style="--method:var(--ror)">
+          <h3>ROR <span class="muted">報告オッズ比</span></h3>
+          <p><strong>症状がある報告とない報告の比を比べます。</strong></p>
+          <div class="lesson-formula">ROR = (a ÷ b) ÷ (c ÷ d)</div>
+          <p>5件対95件と1件対99件を比べると約5.2倍です。まれな症状ではPRRに近い値になります。</p>
+        </article>
+        <article class="card lesson" style="--method:var(--ic)">
+          <h3>BCPNN <span class="muted">ベイズ信頼伝播ニューラルネットワーク</span></h3>
+          <p><strong>薬剤と症状が一緒に報告される確率を、全体から見込まれる確率と比べます。</strong></p>
+          <div class="lesson-formula">BCPNN（IC） = log₂（調整後の同時報告確率 ÷ 独立時の期待確率）</div>
+          <p>報告が少ない場合は事前の想定も使い、確率を調整します。得られる指標をIC（情報成分）と呼びます。0が基準で、1は2倍、2は4倍に相当します。</p>
+        </article>
+        <article class="card lesson" style="--method:var(--eb)">
+          <h3>EBGM <span class="muted">経験ベイズ幾何平均</span></h3>
+          <p><strong>実際の報告数が、見込まれる件数の何倍かを推定します。</strong></p>
+          <div class="lesson-formula">EBGM = exp（事後分布における log λ の平均）</div>
+          <p>全体の報告傾向と今回のデータを組み合わせ、ありそうな倍率 λ の分布を作ります。その倍率の幾何平均がEBGMです。1が基準です。</p>
+        </article>
+      </div>
+    </section>
+    <section id="bayes-distributions" aria-labelledby="bayes-title">
+      <div class="section-head"><h2 id="bayes-title">事前分布・尤度・事後分布の比較</h2></div>
+      <p>事前分布は最初の想定、尤度は今回の報告がどの値で得られやすいかを示します。事前分布に尤度を掛け、面積が1になるように整えたものが事後分布です。</p>
+      <div class="bayes-flow"><span>事前分布</span> × <span>尤度</span> → <span>事後分布</span></div>
+      <p class="muted">尤度は比較用に面積を1に調整して表示しています。少数報告では尤度が広がり、事前分布の影響が大きくなります。「少数報告」と「多数報告」を切り替えて、事後分布の変化を見比べてください。</p>
+      <div class="bayes-legend" aria-label="曲線の凡例">
+        <span><i class="dashed" style="--curve:#64788a"></i>事前分布</span>
+        <span><i class="dotted" style="--curve:#355f91"></i>尤度（面積1に調整）</span>
+        <span><i style="--curve:#178177"></i>事後分布</span>
+      </div>
+      <div class="bayes-grid">
+        <article class="bayes-panel">
+          <h3>BCPNN</h3>
+          <p class="muted">薬剤と症状が同時に報告される確率を例にしています。</p>
+          <canvas id="beta-likelihood-chart" role="img" aria-label="BCPNNの事前分布、尤度、事後分布"></canvas>
+          <div class="bayes-summary">
+            <div id="beta-likelihood-summary"></div>
+            <div id="beta-ic-calculation" aria-live="polite">IC = <span class="beta-ic-definition">log₂（事後平均 ÷ 事前平均） = </span><span id="beta-ic-value">—</span></div>
+          </div>
+          <p class="muted">このモデルでは事前平均が、薬剤と症状の報告が独立だと仮定した場合の期待確率です。ICは事後平均を事前平均で割った値の底2の対数です。</p>
+        </article>
+        <article class="bayes-panel">
+          <h3>EBGM</h3>
+          <p class="muted">期待件数に対する報告の倍率を推定した分布です。</p>
+          <canvas id="gamma-likelihood-chart" role="img" aria-label="EBGMの事前分布、尤度、事後分布"></canvas>
+          <p class="bayes-summary" id="gamma-likelihood-summary"></p>
+          <p class="muted">事前分布は仮想参照データから推定した2成分のガンマ混合分布です。</p>
+        </article>
+      </div>
+    </section>
+    <section aria-labelledby="methods-title">
+      <div class="section-head"><h2 id="methods-title">計算方法・出典</h2></div>
+      <details class="details" id="prr-ror-method"><summary>PRR・RORの区間とゼロ件の処理</summary><p>95%対数Wald区間を使います。PRRの標準誤差は √(1/a − 1/(a+b) + 1/c − 1/(c+d))、RORは √(1/a + 1/b + 1/c + 1/d)。それぞれ log(推定値) ± 1.96×標準誤差を指数変換します。</p><p>0.5補正はゼロセルがある場合に4セルすべてへ0.5を加える任意の補正です。本教材では選択時にPRR・RORの点推定と区間に適用し、PRRの判定例は補正前のPRR・観測件数・Pearson χ²で計算します。各薬剤群または事象あり・なしの周辺合計が0の場合、比較を算出できません。</p></details>
+      <details class="details" id="bcpnn-method"><summary>BCPNNの近似式</summary><p>N = a+b+c+d、x = a+b、y = a+c、α = β = 2、α₁ = β₁ = γ₁₁ = 1、γ = (N+2)² / [(x+1)(y+1)]。</p><p>IC = log₂[(a+1)γ / (N+γ)]。これはBateらの初期BCPNNのベータ分布の事前設定に基づく近似値です。</p><p>V(IC) = {[(N−a+γ−1)/((a+1)(N+γ+1))] + [(N−x+1)/((x+1)(N+3))] + [(N−y+1)/((y+1)(N+3))]} / (ln 2)²。IC025・IC975は IC ± 2√V(IC) として近似します。グラフは 2<sup>IC</sup> に換算して表示します。機関ごとの実装には異なる事前分布や区間計算法があります。</p></details>
+      <details class="details" id="ebgm-method"><summary>EBGMの参照データと事前分布</summary><p>仮想24薬剤×32有害事象の参照表を固定シードで生成し、各セルの観測数と周辺合計から算出した期待数を用いて、2成分ガンマ混合事前分布を最尤法で推定します。ブラウザ内で複数の初期値から数値最適化します。入力中の2×2表は独立した学習例で、推定した事前分布は固定します。</p><p id="reference-summary"></p><table class="reference-table" aria-label="EBGM事前分布"><thead><tr><th>成分</th><th>形状 α</th><th>率 β</th><th>混合比</th><th>平均 α/β</th></tr></thead><tbody id="prior-values"></tbody></table><p>λ | a,E の2成分事後分布は Gamma(αᵢ+a, βᵢ+E)。混合比は負の二項分布の尤度で更新し、重み付きの digamma(αᵢ+a) − ln(βᵢ+E) を指数変換してEBGMを求めます。EB05・EB95は事後分布の累積確率を二分法で逆算します。形状が10,000を超える場合はWilson–Hilferty近似を用います。</p><p>実データのMGPS解析では対象データベースで事前分布を再推定し、必要に応じて層別化します。本例は層別化なしのGPSモデルです。</p></details>
+      <details class="details"><summary>出典・解釈の注意事項</summary><ul>
+        <li>Evans SJ et al. (2001). <a href="https://pubmed.ncbi.nlm.nih.gov/11828828/" target="_blank" rel="noopener">Use of proportional reporting ratios for signal generation</a></li>
+        <li>van Puijenbroek EP et al. (2002). <a href="https://pubmed.ncbi.nlm.nih.gov/11998548/" target="_blank" rel="noopener">A comparison of measures of disproportionality</a></li>
+        <li>Bate A et al. (1998). <a href="https://pubmed.ncbi.nlm.nih.gov/9696956/" target="_blank" rel="noopener">A Bayesian neural network method for adverse drug reaction signal generation</a></li>
+        <li>Uppsala Monitoring Centre. <a href="https://who-umc.org/media/164041/measures-of-disproportionate-reporting_2016.pdf" target="_blank" rel="noopener">The UMC Measures of Disproportionate Reporting</a></li>
+        <li>Canida T, Ihrie J (2017). <a href="https://journal.r-project.org/articles/RJ-2017-063/" target="_blank" rel="noopener">openEBGM: An R Implementation of the Gamma-Poisson Shrinker Data Mining Model</a></li>
+        <li>FDA. <a href="https://www.fda.gov/science-research/data-mining/data-mining-fda-white-paper" target="_blank" rel="noopener">Data Mining at FDA — White Paper</a></li>
+      </ul><p>統計的判定の目安や区間の水準は研究・機関により異なります。自発報告データでは報告の偏り、重複、併用薬、原疾患などの影響があり、報告数やシグナル値だけから発症率、因果関係、薬剤間の安全性の優劣を推定することはできません。</p></details>
+      <p class="footer">学習用の仮想データ・計算例。入力データはブラウザ内でのみ処理し、外部に送信しません。</p>
+    </section>
+  </div>
 </main>
 <script>
 "use strict";
@@ -242,16 +282,29 @@ const SCENARIOS=[
   {name:"同じ報告割合",cells:[5,95,50,950],note:"両グループの報告割合が5%の例です。基準1に近い値と区間の幅を確認できます。"}
 ];
 const FACTORS=[1,2,3,5,10,20,50,100,200];
+const MAX_CELL_COUNT=100000000;
 const byId=id=>document.getElementById(id);
 const countFormat=new Intl.NumberFormat("ja-JP");
 const LN2=Math.log(2), Z95=1.959963984540054;
-function format(v,digits=2){
+function format(v,digits=2,exponentDigits=2){
   if(v==null||Number.isNaN(v))return "—";
   if(v===Infinity)return "∞";
   if(v===-Infinity)return "−∞";
   if(v===0)return "0";
-  if(Math.abs(v)>=10000||Math.abs(v)<.01)return v.toExponential(2);
+  if(Math.abs(v)>=10000||Math.abs(v)<.01)return v.toExponential(exponentDigits);
   return v.toFixed(digits);
+}
+function measureDigits(result){
+  const {lower,upper}=result;
+  let digits=2;
+  if(Number.isFinite(lower)&&Number.isFinite(upper)&&lower<upper){
+    while(digits<8&&format(lower,digits,digits)===format(upper,digits,digits))digits++;
+  }
+  return digits;
+}
+function formatMeasure(result){
+  const digits=measureDigits(result);
+  return format(result.value,digits,digits);
 }
 function proportion(v){return Number.isFinite(v)?format(v*100)+"%":"—"}
 function ratio(a,b){return b===0?(a===0?NaN:Infinity):a/b}
@@ -425,13 +478,16 @@ function fitPrior(reference){
     return {a1:fitted.a2,b1:fitted.b2,a2:fitted.a1,b2:fitted.b1,w:1-fitted.w};
   return fitted;
 }
-function empiricalBayes(n,e,prior){
+function gammaPosterior(n,e,prior){
   const {a1,b1,a2,b2,w}=prior;
   const l1=Math.log(w)+logMarginal(n,e,a1,b1),l2=Math.log1p(-w)+logMarginal(n,e,a2,b2);
   const q=Math.min(1,Math.max(0,Math.exp(l1-logSum(l1,l2))));
-  const s1=a1+n,r1=b1+e,s2=a2+n,r2=b2+e;
-  const value=Math.exp(q*(digamma(s1)-Math.log(r1))+(1-q)*(digamma(s2)-Math.log(r2)));
-  return {value,lower:mixtureQuantile(.05,s1,r1,s2,r2,q),upper:mixtureQuantile(.95,s1,r1,s2,r2,q)};
+  return {a1:a1+n,b1:b1+e,a2:a2+n,b2:b2+e,w:q};
+}
+function empiricalBayes(n,e,prior){
+  const {a1,b1,a2,b2,w}=gammaPosterior(n,e,prior);
+  const value=Math.exp(w*(digamma(a1)-Math.log(b1))+(1-w)*(digamma(a2)-Math.log(b2)));
+  return {value,lower:mixtureQuantile(.05,a1,b1,a2,b2,w),upper:mixtureQuantile(.95,a1,b1,a2,b2,w)};
 }
 function bcpnn(data){
   const {a,x,y,n}=data,gamma=(n+2)**2/((x+1)*(y+1));
@@ -439,7 +495,7 @@ function bcpnn(data){
   const variance=((n-a+gamma-1)/((a+1)*(n+gamma+1))
     +(n-x+1)/((x+1)*(n+3))+(n-y+1)/((y+1)*(n+3)))/(LN2*LN2);
   const half=2*Math.sqrt(variance);
-  return {value,lower:value-half,upper:value+half};
+  return {value,lower:value-half,upper:value+half,gamma};
 }
 function invalidResult(){return {value:NaN,lower:NaN,upper:NaN,flag:null}}
 function calculate(cells,correct,prior){
@@ -480,11 +536,6 @@ function createUI(){
       '<div class="interval"><span class="muted" id="'+m.id+'-interval-label"></span><strong id="'+m.id+'-interval">—</strong></div>'+
       '<span class="flag" id="'+m.id+'-flag">—</span><p class="rule">'+m.rule+'</p>';
     byId("results").append(item);
-    const name=m.id==="ic"?"BCPNN（倍率換算）":m.name;
-    const legend=document.createElement("span");
-    legend.style.setProperty("--method",m.color);
-    legend.innerHTML="<i></i>"+name;byId("series-legend").append(legend);
-
   }
   inputs.forEach(input=>input.addEventListener("input",()=>{selectedScenario=-1;updateSelection();update()}));
   byId("correction").addEventListener("change",update);
@@ -495,8 +546,11 @@ function createUI(){
     const details=byId(id);
     if(window.location.hash==="#"+id)details.open=true;
   }
-  const observer=new ResizeObserver(()=>{if(current){drawRateCharts();drawTrendCharts()}});
-  ["rate-chart","trend-chart"].forEach(id=>observer.observe(byId(id)));
+  const observer=new ResizeObserver(()=>{
+    if(current){drawRateCharts();drawTrendCharts()}
+    if(prior)drawBayesPlots();
+  });
+  ["rate-chart","trend-chart","beta-likelihood-chart","gamma-likelihood-chart"].forEach(id=>observer.observe(byId(id)));
 }
 function setScenario(index){
   selectedScenario=index;
@@ -508,11 +562,11 @@ function updateSelection(){
     button.setAttribute("aria-pressed",String(Number(button.dataset.scenario)===selectedScenario));
   });
   byId("scenario-help").textContent=selectedScenario>=0?SCENARIOS[selectedScenario].note:
-    "入力した4つの件数から、4手法の推定値を計算します。";
+    "入力した4つの件数から、4指標の推定値を計算します。";
 }
 function readCells(){
   const values=inputs.map(input=>input.value.trim()===""?NaN:Number(input.value));
-  return values.every(value=>Number.isInteger(value)&&value>=0&&value<=1000000)?values:null;
+  return values.every(value=>Number.isInteger(value)&&value>=0&&value<=MAX_CELL_COUNT)?values:null;
 }
 function describeData(data){
   const r=data.raw;
@@ -537,7 +591,7 @@ function reserveScenarioSpace(){
 }
 function update(){
   const cells=readCells();
-  byId("input-error").textContent=cells?"":"各セルは0〜1,000,000の整数を入力してください。";
+  byId("input-error").textContent=cells?"":"各セルは0〜"+countFormat.format(MAX_CELL_COUNT)+"の整数を入力してください。";
   if(!cells){current=null;trends=[];rateTrends=[];clearDisplay();return}
   current=calculate(cells,byId("correction").checked,prior);
   const r=current.raw;
@@ -550,7 +604,7 @@ function update(){
   byId("data-insight").textContent=describeData(current);
   renderResults(current);
   trends=FACTORS.map(factor=>calculate(cells.map(n=>n*factor),byId("correction").checked,prior));
-  buildRateTrends();drawRateCharts();drawTrendCharts();
+  buildRateTrends();drawRateCharts();drawTrendCharts();drawBayesPlots();
 }
 function clearDisplay(){
   ["row1","row2","col1","col2","total","target-rate","other-rate","observed","expected"].forEach(id=>byId(id).textContent="—");
@@ -559,16 +613,18 @@ function clearDisplay(){
   byId("rate-count").textContent="—";byId("trend-count").textContent="—";
   emptyChart(byId("rate-chart"),"有効な件数を入力");
   emptyChart(byId("trend-chart"),"有効な件数を入力");
+  drawBayesPlots();
 }
 function renderResults(data){
   data.measures.forEach((result,i)=>{
     const m=METHODS[i];
-    byId(m.id+"-value").textContent=format(result.value);
+    const digits=measureDigits(result);
+    byId(m.id+"-value").textContent=format(result.value,digits,digits);
     byId(m.id+"-alt").textContent=i===2?"IC（0が基準）":i<2?
       (data.corrected?"0.5補正を適用":"補正なし"):"事後分布の幾何平均";
     byId(m.id+"-interval-label").textContent=i===2?"IC025 〜 IC975（近似）":i===3?"EB05 〜 EB95（90%信用区間）":"95%信頼区間";
     byId(m.id+"-interval").textContent=Number.isFinite(result.lower)&&Number.isFinite(result.upper)?
-      format(result.lower)+" 〜 "+format(result.upper):"—";
+      format(result.lower,digits,digits)+" 〜 "+format(result.upper,digits,digits):"—";
     const flag=byId(m.id+"-flag");
     flag.textContent=result.flag==null?"判定例：算出不可":result.flag?"判定例：基準を満たす":"判定例：基準未満";
     flag.className="flag "+(result.flag==null?"unavailable":result.flag?"yes":"");
@@ -624,6 +680,37 @@ function logAxis(values){
   if(!ticks.some(t=>Math.abs(t)<.001))ticks.push(0);
   return {lo,hi,ticks:ticks.sort((a,b)=>a-b)};
 }
+// Keep each legend inside its own canvas and reserve room above the data.
+function drawComparisonLegend(ctx,left,right){
+  const swatch=18,labelGap=5,itemGap=13,rowHeight=19;
+  ctx.font='12px "Yu Gothic UI", Meiryo, sans-serif';
+  ctx.textAlign="left";
+  const rows=[[]];
+  let rowWidth=0;
+  for(const method of METHODS){
+    const label=method.id==="ic"?"BCPNN（倍率換算）":method.name;
+    const entryWidth=swatch+labelGap+ctx.measureText(label).width;
+    let row=rows[rows.length-1];
+    if(row.length&&rowWidth+itemGap+entryWidth>right-left){
+      row=[];rows.push(row);rowWidth=0;
+    }
+    rowWidth+=(row.length?itemGap:0)+entryWidth;
+    row.push({label,color:method.color,width:entryWidth});
+  }
+  let y=10;
+  for(const row of rows){
+    const total=row.reduce((sum,entry)=>sum+entry.width,0)+itemGap*(row.length-1);
+    let x=Math.max(left,right-total);
+    for(const entry of row){
+      ctx.strokeStyle=entry.color;ctx.lineWidth=2.3;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+swatch,y);ctx.stroke();
+      ctx.fillStyle="#345064";ctx.fillText(entry.label,x+swatch+labelGap,y);
+      x+=entry.width+itemGap;
+    }
+    y+=rowHeight;
+  }
+  return y;
+}
 function plotComparison(prefix,series,selection,axis){
   const canvas=byId(prefix+"-chart");
   if(!series.length){emptyChart(canvas,"有効な件数を入力");return}
@@ -636,7 +723,8 @@ function plotComparison(prefix,series,selection,axis){
   }
   const {ctx,width,height}=setupCanvas(canvas);
   const {lo,hi,ticks}=logAxis(values);
-  const left=width<400?52:62,right=20,top=13,bottom=34,pw=Math.max(1,width-left-right),ph=height-top-bottom;
+  const left=width<400?52:62,right=20,bottom=34,pw=Math.max(1,width-left-right);
+  const top=drawComparisonLegend(ctx,left,width-right),ph=height-top-bottom;
   const px=x=>left+x/axis.max*pw;
   const py=v=>top+(hi-Math.log2(v))/(hi-lo)*ph;
   ctx.textAlign="right";ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';
@@ -667,7 +755,7 @@ function plotComparison(prefix,series,selection,axis){
     const selected=graphValue(selection?.result,i);
     if(selection&&selected>0&&Number.isFinite(selected))dot(ctx,px(selection.x),py(selected),m.color,5.5);
   });
-  canvas.setAttribute("aria-label","4手法の推定値の変化。BCPNNはICの倍率換算。現在の入力データの点は"+
+  canvas.setAttribute("aria-label","4指標の推定値の変化。BCPNNはICの倍率換算。破線は基準の1倍、ドットは現在の入力データ。現在の入力データの点は"+
     METHODS.map((m,i)=>m.name+" "+format(graphValue(selection?.result,i))).join("、"));
 }
 function drawRateCharts(){
@@ -683,6 +771,145 @@ function drawTrendCharts(){
   const axis={max:FACTORS.length-1,label:"元の報告件数に対する倍率",ticks:[0,2,4,6,8].map(x=>({x,label:FACTORS[x]+"倍"}))};
   plotComparison("trend",series,series[0],axis);
 }
+
+// Density plots. For the likelihood curves we use their normalized shapes.
+// A binomial likelihood is proportional to Beta(a+1,N-a+1);
+// a Poisson likelihood as a function of lambda is proportional to Gamma(a+1,E).
+function logBeta(a,b){
+  const small=Math.min(a,b),large=Math.max(a,b);
+  if(Number.isInteger(small)&&small<=256){
+    let value=logGamma(small);
+    for(let k=0;k<small;k++)value-=Math.log(large+k);
+    return value;
+  }
+  return logGamma(a)+logGamma(b)-logGamma(a+b);
+}
+function betaDensityPart(a,b){
+  const sum=a+b,mean=a/sum,sd=Math.sqrt(mean*(1-mean)/(sum+1)),normalizer=logBeta(a,b);
+  let peak=mean;
+  if(a>1&&b>1)peak=(a-1)/(sum-2);
+  else if(a===1&&b>1)peak=0;
+  else if(b<=1&&a>=1)peak=1;
+  // The horizontal unit is percentage points, so the density includes 1/100.
+  return {weight:1,mean:mean*100,sd:sd*100,peak:peak*100,pdf:value=>{
+    const x=value/100;
+    if(x<=0)return a===1?b/100:a>1?0:NaN;
+    if(x>=1)return b===1?a/100:b>1?0:NaN;
+    return Math.exp((a-1)*Math.log(x)+(b-1)*Math.log1p(-x)-normalizer)/100;
+  }};
+}
+function gammaDensityPart(shape,rate,weight=1){
+  const norm=shape*Math.log(rate)-logGamma(shape);
+  return {weight,mean:shape/rate,sd:Math.sqrt(shape)/rate,peak:Math.max(0,(shape-1)/rate),pdf:x=>{
+    if(x<=0)return shape===1?rate:shape>1?0:NaN;
+    return Math.exp(norm+(shape-1)*Math.log(x)-rate*x);
+  }};
+}
+function mixtureParts(p){
+  return [gammaDensityPart(p.a1,p.b1,p.w),gammaDensityPart(p.a2,p.b2,1-p.w)];
+}
+function densityCurve(parts,color,dash){
+  return {parts,color,dash,value:x=>parts.reduce((sum,part)=>sum+part.weight*part.pdf(x),0)};
+}
+function drawDensity(canvas,curves,xMax,xLabel,unit){
+  if(canvas.getBoundingClientRect().width<1)return;
+  const {ctx,width,height}=setupCanvas(canvas);
+  if(!(xMax>0)||!Number.isFinite(xMax)){emptyChart(canvas,"表示できる分布がありません");return}
+  // Sample uniformly and near the modes. This keeps narrow posteriors visible.
+  const parts=curves.flatMap(curve=>curve.parts),samples=new Set(Array.from({length:321},(_,i)=>xMax*i/320));
+  for(const part of parts){
+    samples.add(Math.max(0,Math.min(xMax,part.peak)));
+    for(let j=-60;j<=60;j++){
+      const x=part.mean+part.sd*j/10;
+      if(x>0&&x<xMax)samples.add(x);
+    }
+  }
+  const xs=[...samples].sort((a,b)=>a-b);
+  const series=curves.map(curve=>({curve,points:xs.map(x=>[x,curve.value(x)])}));
+  const ymax=Math.max(1e-12,...series.flatMap(row=>row.points.filter(([,y])=>Number.isFinite(y)).map(([,y])=>y)))*1.08;
+  const left=width<360?52:60,right=14,top=13,bottom=38,pw=Math.max(1,width-left-right),ph=height-top-bottom;
+  const px=v=>left+v/xMax*pw,py=v=>top+(1-v/ymax)*ph;
+  const label=v=>format(v).replace(/\.00$/,"");
+  ctx.font='11px "Yu Gothic UI", Meiryo, sans-serif';ctx.textAlign="right";
+  for(let i=0;i<=4;i++){
+    const v=ymax*i/4,y=py(v);
+    ctx.strokeStyle="#e2e9ec";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();
+    ctx.fillStyle="#526778";ctx.fillText(label(v),left-6,y);
+  }
+  const tickCount=width<410?3:5;
+  for(let i=0;i<=tickCount;i++){
+    const v=xMax*i/tickCount,x=px(v);
+    ctx.strokeStyle="#e8edef";ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,height-bottom);ctx.stroke();
+    ctx.fillStyle="#526778";ctx.textAlign=i===0?"left":i===tickCount?"right":"center";
+    ctx.fillText(label(v)+unit,x,height-bottom+13);
+  }
+  for(const {curve,points} of series){
+    ctx.strokeStyle=curve.color;ctx.lineWidth=2.4;ctx.setLineDash(curve.dash);ctx.beginPath();
+    let connected=false;
+    for(const [x,y] of points){
+      if(!Number.isFinite(y)){connected=false;continue}
+      if(connected)ctx.lineTo(px(x),py(y));else ctx.moveTo(px(x),py(y));
+      connected=true;
+    }
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.textAlign="center";ctx.fillStyle="#526778";ctx.fillText(xLabel,left+pw/2,height-6);
+  ctx.textAlign="left";ctx.fillText("密度",3,7);
+}
+function betaLikelihoodDistributions(data){
+  const r=data.raw,gamma=data.measures[2].gamma;
+  return {
+    prior:betaDensityPart(1,gamma-1),
+    likelihood:betaDensityPart(r.a+1,r.n-r.a+1),
+    posterior:betaDensityPart(r.a+1,r.n-r.a+gamma-1)
+  };
+}
+function drawBayesPlots(){
+  if(!prior)return;
+  const betaCanvas=byId("beta-likelihood-chart"),gammaCanvas=byId("gamma-likelihood-chart");
+  if(!current?.raw.valid){
+    emptyChart(betaCanvas,"有効な報告件数を入力");
+    emptyChart(gammaCanvas,"有効な報告件数を入力");
+    byId("beta-likelihood-summary").textContent="上の表に有効な報告件数を入力してください。";
+    byId("beta-ic-value").textContent="—";
+    byId("gamma-likelihood-summary").textContent="上の表に有効な報告件数を入力してください。";
+    return;
+  }
+  const r=current.raw;
+  const {prior:betaPrior,likelihood:betaLikelihood,posterior:betaPosterior}=betaLikelihoodDistributions(current);
+  const betaCurves=[
+    densityCurve([betaPrior],"#64788a",[6,4]),
+    densityCurve([betaLikelihood],"#355f91",[2,4]),
+    densityCurve([betaPosterior],"#178177",[])
+  ];
+  const betaMax=Math.min(100,Math.max(...[betaPrior,betaLikelihood,betaPosterior].map(p=>p.mean+5*p.sd)));
+  drawDensity(betaCanvas,betaCurves,betaMax,"薬剤と症状が同時に報告される確率","%");
+  const betaText="尤度が最大になる確率 "+format(r.a/r.n*100,4)+"%。事前平均 "+
+    format(betaPrior.mean,4)+"% → 事後平均 "+format(betaPosterior.mean,4)+"%。";
+  byId("beta-likelihood-summary").textContent=betaText;
+  byId("beta-ic-value").textContent="log₂（"+format(betaPosterior.mean,4)+"% ÷ "+
+    format(betaPrior.mean,4)+"%） ≈ "+formatMeasure(current.measures[2]);
+  betaCanvas.setAttribute("aria-label","BCPNNの同時報告確率の事前分布、尤度、事後分布。"+betaText);
+
+  const updated=gammaPosterior(r.a,r.expected,prior);
+  const normalizedLikelihood=gammaDensityPart(r.a+1,r.expected);
+  const gammaCurves=[
+    densityCurve(mixtureParts(prior),"#64788a",[6,4]),
+    densityCurve([normalizedLikelihood],"#355f91",[2,4]),
+    densityCurve(mixtureParts(updated),"#178177",[])
+  ];
+  // Show the main mass of all three distributions, including the broader likelihood.
+  const gammaMax=Math.max(1,
+    mixtureQuantile(.98,prior.a1,prior.b1,prior.a2,prior.b2,prior.w),
+    mixtureQuantile(.98,r.a+1,r.expected,r.a+1,r.expected,1),
+    mixtureQuantile(.98,updated.a1,updated.b1,updated.a2,updated.b2,updated.w));
+  drawDensity(gammaCanvas,gammaCurves,gammaMax,"期待件数に対する報告の倍率 λ","");
+  const gammaText="尤度が最大になる倍率（観測件数 ÷ 期待件数）は "+format(r.a/r.expected)+
+    "倍。事後分布を使った推定値 EBGM は "+formatMeasure(current.measures[3])+"倍です。";
+  byId("gamma-likelihood-summary").textContent=gammaText;
+  gammaCanvas.setAttribute("aria-label","EBGMの倍率の事前分布、尤度、事後分布。"+gammaText);
+}
+
 function renderPrior(){
   byId("reference-summary").textContent="参照表の有効セル数 "+countFormat.format(reference.cells.length)+
     "、ゼロセル "+countFormat.format(reference.zeros)+"、総件数 "+countFormat.format(reference.total)+"。";
